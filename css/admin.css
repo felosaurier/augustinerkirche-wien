@@ -1708,3 +1708,6 @@ label.fb-swatch:focus-within{outline:2px solid var(--blue);outline-offset:2px}
 .ag-v-t{font-variant-numeric:tabular-nums}
 .ag-v-n s{color:var(--text-light)}
 .ag-v-n em{margin-left:.3rem;font-size:.85rem;color:var(--text-light)}
+
+/* Termine: Wiederholung, welcher Wochentag im Monat */
+.tm-wdh-n{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem}

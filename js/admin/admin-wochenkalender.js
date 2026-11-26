@@ -80,6 +80,7 @@
     const chips = [
       `<span class="adm-chip">${esc(GROUP[it.group] || 'Termin')}</span>`,
       it.src === 'wk' ? `<span class="adm-chip">${it.from ? 'Angaben ergänzt' : 'Nur im Wochenkalender'}</span>` : `<span class="adm-chip past">${esc(FROM[it.src] || 'Kalender')}</span>`,
+      it.vorabend ? '<span class="adm-chip">Vorabend, gehört zum Sonntag</span>' : '',
       off ? '<span class="adm-chip wk-chip-off">Entfällt im Wochenkalender</span>' : '',
       it.cancelled && !off ? `<span class="adm-chip wk-chip-off">Entfällt${it.why ? `: ${esc(it.why)}` : ''}</span>` : ''
     ].join('');
@@ -103,7 +104,7 @@
       ? `${start.getDate()}.–${sun.getDate()}. ${m[sun.getMonth()]} ${sun.getFullYear()}`
       : `${start.getDate()}. ${m[start.getMonth()]} – ${sun.getDate()}. ${m[sun.getMonth()]} ${sun.getFullYear()}`;
     $('wk-date').value = iso(monday);
-    const inWeek = items.filter((it) => it.date >= days[0] && it.date <= days[7]);
+    const inWeek = items.filter((it) => it.date >= days[0] && it.date <= days[7] && !it.nurMonat);
     const shown = inWeek.filter((it) => !it.hidden).length;
     $('wk-count').textContent = `${plural(shown, 'Termin', 'Termine')} im Wochenkalender` +
       (inWeek.length > shown ? `, ${inWeek.length - shown} entfallen (durchgestrichen)` : '');
@@ -268,7 +269,7 @@
 
   /* ---------- Termin ---------- */
   function fillNach(d, selected) {
-    const timed = items.filter((it) => it.date === d && it.time);
+    const timed = items.filter((it) => (it.orgDate || it.date) === d && it.time);
     $('te-nach').innerHTML = timed.length
       ? timed.map((it) => `<option value="${esc(it.time)}">${esc(it.time)} Uhr · ${esc(it.title)}</option>`).join('')
       : '<option value="">(an diesem Tag gibt es noch keinen Termin mit Uhrzeit)</option>';
@@ -279,6 +280,37 @@
     const on = $('te-anschl').checked;
     $('te-nach-field').hidden = !on;
     $('te-zeit-field').hidden = on;
+    syncWdh();
+  }
+  /* Wiederholung: nur mit Uhrzeit (nicht "anschließend") */
+  function syncWdh() {
+    const on = $('te-anschl').checked;
+    if (on) $('te-wdh').value = '';
+    $('te-wdh').disabled = on;
+    const v = $('te-wdh').value;
+    $('te-wdh-bis-wrap').hidden = !v;
+    $('te-wdh-n-wrap').hidden = v !== 'monat';
+    $('te-wdh-hint').hidden = !v;
+  }
+  const ART_TEXT = { gottesdienst: 'Gottesdienst', hochamt: 'Hochamt', tagzeit: 'Tagzeitenliturgie', runde: 'Runden', veranstaltung: 'Veranstaltung' };
+  /* Regelmäßiger Termin: kommt unter Veranstaltungen (data/termine.json) und steht dann in jedem Wochenkalender */
+  async function saveRegelmaessig(t, wv, ns, wdhBis) {
+    const data = await A.readJSON('data/termine.json');
+    const list = Array.isArray(data && data.termine) ? data.termine : [];
+    const titel = t.zusatz ? `${t.name} (${t.zusatz})` : t.name;
+    list.push({
+      datum: editDay, bis: '', zeit: t.zeit, ende: '', art: ART_TEXT[t.art] || 'Veranstaltung', titel, ort: t.ort || '',
+      text: '', link: '',
+      wdh: wv === 'woche' ? 'woche' : ['1', '2', '3', '4', '5', 'L'].filter((n) => ns.includes(n)).join(','),
+      ...(wdhBis ? { wdhBis } : {})
+    });
+    list.sort((a, b) => `${a.datum}${a.zeit || '99'}`.localeCompare(`${b.datum}${b.zeit || '99'}`));
+    const direct = await A.saveJSON('data/termine.json', { ...data, termine: list });
+    await loadItems();
+    render();
+    const note = `Regelmäßiger Termin gespeichert: ${titel}.`;
+    A.toast(direct ? note : `${note} Bitte unten die Datei herunterladen.`);
+    A.log(note);
   }
   function openTermin(d, it) {
     editDay = d;
@@ -302,6 +334,15 @@
     $('te-musik').value = x.musik || '';
     $('te-hinweis').value = x.hinweis || '';
     $('te-off').checked = !!(it && it.hidden);
+    /* Samstag: gehört der Termin zum Sonntag danach? */
+    $('te-so-field').hidden = HD.dateFromIso(d).getDay() !== 6;
+    $('te-so').checked = !!(it && it.zumSonntag);
+    /* Wiederholung nur bei einem neuen Termin */
+    $('te-wdh-fs').hidden = !!it;
+    $('te-wdh').value = '';
+    $('te-wdh-bis').value = '';
+    document.querySelectorAll('#te-wdh-n-wrap [data-n]').forEach((c) => { c.checked = false; });
+    syncWdh();
     $('te-dlg-tag').textContent = it ? 'Termin bearbeiten' : 'Neuer Termin';
     $('te-dlg-title').textContent = A.fmtDate(d);
     A.openDialog($('te-dlg'), { isDirty: () => A.snapshot(form) !== teSnap });
@@ -327,7 +368,12 @@
     if (!name) errors.push([$('te-name'), 'Bitte eine Bezeichnung eintragen, z. B. Heilige Messe.']);
     const t = { zeit };
     if (nach) Object.assign(t, { anschliessend: true, nach });
-    if (!editItem && !errors.length && items.some((it) => it.date === editDay && slotOfItem(it) === slotOfTermin(t))) {
+    const wv = editItem ? '' : $('te-wdh').value;
+    const ns = [...document.querySelectorAll('#te-wdh-n-wrap [data-n]')].filter((c) => c.checked).map((c) => c.dataset.n);
+    const wdhBis = HD.isoDate($('te-wdh-bis').value);
+    if (wv === 'monat' && !ns.length) errors.push([$('te-wdh'), 'Bitte ankreuzen, an welchem Wochentag im Monat (z. B. 1.).']);
+    if (wv && wdhBis && wdhBis < editDay) errors.push([$('te-wdh-bis'), 'Das Ende der Wiederholung liegt vor dem Datum.']);
+    if (!editItem && !errors.length && items.some((it) => (it.orgDate || it.date) === editDay && slotOfItem(it) === slotOfTermin(t))) {
       errors.push([$(nach ? 'te-nach' : 'te-zeit'), 'Dafür gibt es schon einen Termin. Klicke ihn in der Liste an, um ihn zu ergänzen.']);
     }
     if (errors.length) {
@@ -341,6 +387,16 @@
     }
     t.art = $('te-art').value;
     if ($('te-off').checked) t.entfaellt = true;
+    if (wv) {
+      try {
+        await saveRegelmaessig(t, wv, ns, wdhBis);
+        $('te-dlg').close();
+      } catch (err) {
+        A.toast(`Speichern nicht möglich: ${err.message}`, 'err');
+      }
+      return;
+    }
+    if (!$('te-so-field').hidden && $('te-so').checked) t.zumSonntag = true;
     const { next, day } = withDay(editDay);
     const i = day.termine.findIndex((x) => slotOfTermin(x) === slotOfTermin(t));
     if (i >= 0) day.termine[i] = t;
@@ -372,6 +428,7 @@
       if (v) go(mondayOf(HD.dateFromIso(v)));
     });
     $('te-anschl').addEventListener('change', syncAnschl);
+    $('te-wdh').addEventListener('change', syncWdh);
     $('wk-bild-file').addEventListener('change', (ev) => onBild(ev.target.files[0]));
     $('wk-bild-del').addEventListener('click', removeBild);
     $('te-form').addEventListener('submit', saveTermin);
@@ -389,7 +446,10 @@
       const { act, day } = b.dataset;
       if (act === 'new') openTermin(day, null);
       if (act === 'day') openDay(day);
-      if (act === 'edit') openTermin(day, items[Number(b.dataset.i)]);
+      if (act === 'edit') {
+        const it = items[Number(b.dataset.i)];
+        openTermin(it.orgDate || day, it);
+      }
     });
     A.guard(() => ($('te-dlg').open && A.snapshot($('te-form')) !== teSnap) || ($('td-dlg').open && A.snapshot($('td-form')) !== tdSnap));
     A.folder.on((state) => { if (state === 'ok') load(); });

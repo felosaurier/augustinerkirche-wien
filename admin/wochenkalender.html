@@ -112,6 +112,38 @@
           <label class="adm-label" for="te-name">Bezeichnung<span class="adm-req">Pflichtfeld</span></label>
           <input class="adm-input" type="text" id="te-name" list="dl-te-name" required/>
         </div>
+        <div class="adm-field full" id="te-so-field" hidden>
+          <label class="adm-check"><input type="checkbox" id="te-so"/>Gehört zum Sonntag danach (z. B. Vorabendmesse, Erste Vesper). Sonst gehört der Samstag-Termin zur alten Woche (z. B. Taufe).</label>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset class="adm-fs" id="te-wdh-fs">
+      <legend>Wiederholung</legend>
+      <div class="adm-grid">
+        <div class="adm-field">
+          <label class="adm-label" for="te-wdh">Wie oft?</label>
+          <select class="adm-input" id="te-wdh">
+            <option value="">Nur an diesem Tag</option>
+            <option value="woche">Jede Woche (am selben Wochentag)</option>
+            <option value="monat">Jeden Monat, an bestimmten Wochentagen</option>
+          </select>
+        </div>
+        <div class="adm-field" id="te-wdh-bis-wrap" hidden>
+          <label class="adm-label" for="te-wdh-bis">Wiederholen bis <span class="adm-opt">leer = laufend</span></label>
+          <input class="adm-input" type="date" id="te-wdh-bis"/>
+        </div>
+        <div class="adm-field full" id="te-wdh-n-wrap" role="group" hidden>
+          <span class="adm-label">Welcher Wochentag im Monat? <span class="adm-opt">z. B. der 1. Freitag</span></span>
+          <div class="tm-wdh-n">
+            <label class="adm-check"><input type="checkbox" data-n="1"/>1.</label>
+            <label class="adm-check"><input type="checkbox" data-n="2"/>2.</label>
+            <label class="adm-check"><input type="checkbox" data-n="3"/>3.</label>
+            <label class="adm-check"><input type="checkbox" data-n="4"/>4.</label>
+            <label class="adm-check"><input type="checkbox" data-n="5"/>5.</label>
+            <label class="adm-check"><input type="checkbox" data-n="L"/>letzten</label>
+          </div>
+        </div>
+        <p class="adm-hint full" id="te-wdh-hint" hidden>Ein regelmäßiger Termin wird unter <a href="termine.html">Veranstaltungen</a> gespeichert (Bezeichnung, Uhrzeit, Ort) und steht dann in jedem Wochenkalender. Zelebrant, Musik und Hinweis gelten nur für den einzelnen Tag.</p>
       </div>
     </fieldset>
     <fieldset class="adm-fs">

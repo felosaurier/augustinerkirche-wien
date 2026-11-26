@@ -94,21 +94,53 @@
     return out;
   }
 
+  /* Wiederholung eines eigenen Termins: "woche" = jede Woche am selben Wochentag, sonst der wievielte
+     Wochentag im Monat ("1", "1,3", "L" = der letzte); "wdhBis" = letzter Tag (sonst ein Jahr voraus) */
+  function repeatDates(t, date) {
+    const r = String(t.wdh || '').trim();
+    if (!r) return [date];
+    const first = HD.dateFromIso(date);
+    const now = new Date();
+    const horizon = isoOf(new Date(now.getFullYear(), now.getMonth() + 13, 0));
+    const last = HD.isoDate(t.wdhBis) && t.wdhBis < horizon ? t.wdhBis : horizon;
+    /* nicht weiter zurueck als der Kalender reicht */
+    const from = isoOf(new Date(now.getFullYear(), now.getMonth() - 3, 1));
+    const out = [];
+    const nums = r.split(',').map((x) => x.trim());
+    for (const d = new Date(first); isoOf(d) <= last; d.setDate(d.getDate() + 7)) {
+      const iso = isoOf(d);
+      if (iso < from) continue;
+      if (r !== 'woche') {
+        const n = Math.floor((d.getDate() - 1) / 7) + 1;
+        const letzter = d.getDate() + 7 > new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        if (!nums.some((x) => (x === 'L' ? letzter : Number(x) === n))) continue;
+      }
+      out.push(iso);
+    }
+    return out;
+  }
+
   function fromTermine(data, base) {
-    return ((data && data.termine) || []).map((t) => {
-      const date = HD.isoDate(t.datum);
-      if (!date || !t.titel) return null;
-      const bis = HD.isoDate(t.bis);
+    return ((data && data.termine) || []).flatMap((t) => {
+      const first = HD.isoDate(t.datum);
+      if (!first || !t.titel) return [];
       const time = HD.isoTime(t.zeit);
       const ende = HD.isoTime(t.ende);
-      return {
-        date, time, ende, group: ART_GROUP[String(t.art || '').trim().toLowerCase()] || 'veranstaltung',
-        art: t.art || '', title: t.titel,
-        sub: [bis && bis > date ? T('bis {datum}', { datum: shortDate(bis) }) : '', t.ort].filter(Boolean).join(', '),
-        text: t.text || '', link: HD.safeUrl(t.link || '', base), bis, src: 'termin',
-        d: { name: t.titel, ort: t.ort || '', art: ART_GROUP[String(t.art || '').trim().toLowerCase()] || 'veranstaltung' }
-      };
-    }).filter(Boolean);
+      const rep = !!String(t.wdh || '').trim();
+      const group = ART_GROUP[String(t.art || '').trim().toLowerCase()] || 'veranstaltung';
+      return repeatDates(t, first).map((date) => {
+        const bis = rep ? '' : HD.isoDate(t.bis);
+        return {
+          date, time, ende, group,
+          art: t.art || '', title: t.titel,
+          sub: [bis && bis > date ? T('bis {datum}', { datum: shortDate(bis) }) : '', t.ort].filter(Boolean).join(', '),
+          text: t.text || '', link: HD.safeUrl(t.link || '', base), bis, src: 'termin',
+          /* "woche": false = nur im Monatskalender, nicht im Wochenkalender */
+          ...(t.woche === false ? { nurMonat: true } : {}),
+          d: { name: t.titel, ort: t.ort || '', art: group }
+        };
+      });
+    });
   }
 
   /* Regelmäßige Messen aus dem Wochenplan; nur echte Gottesdienste (liturgie), keine Proben.
@@ -186,6 +218,8 @@
         items.push({
           date, time, group, title: t.zusatz ? `${t.name} (${t.zusatz})` : t.name, sub, src: 'wk', hidden: !!t.entfaellt,
           d: { name: t.name, zusatz: t.zusatz || '', zelebrant: t.zelebrant || '', musik: t.musik || '', ort: t.ort || '', hinweis: t.hinweis || '', art: group },
+          /* "zumSonntag": ein Termin am Samstag (Vorabend) gehört zum Sonntag danach, nicht zur alten Woche */
+          ...(t.zumSonntag && HD.dateFromIso(date).getDay() === 6 ? { zumSonntag: true } : {}),
           ...(!time && t.anschliessend && HD.isoTime(t.nach) ? { label: 'anschl.', sort: `${HD.isoTime(t.nach)}~` } : {})
         });
       }
@@ -384,15 +418,25 @@
       }
     }
     items.push(...wochen.items);
+    /* Samstag-Termine, die zum Sonntag gehören: stehen am Sonntag danach, zuerst, mit "Sa" vor der Uhrzeit */
+    for (const it of items) {
+      if (!it.zumSonntag) continue;
+      const sa = HD.dateFromIso(it.date);
+      it.orgDate = it.date;
+      it.date = isoOf(new Date(sa.getFullYear(), sa.getMonth(), sa.getDate() + 1));
+      it.vorabend = true;
+      if (it.time) it.label = `${WEEKDAYS[6].slice(0, 2)} ${it.time}`;
+    }
     items.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
     return { items, info: wochen.info, heiligen: hk };
   }
-  const sortKey = (it) => it.date + (it.sort || it.time || '99');
+  const sortKey = (it) => it.date + (it.vorabend ? `00:${it.time || it.sort}` : it.sort || it.time || '99');
 
   /* ---------- Darstellung ---------- */
   /* Ab wann ein Termin des Tages als vorbei gilt (HH:MM, '' = erst mit dem Tag): mit Ende ab dem Ende,
      sonst ab dem Beginn; "anschl." erst, wenn der nächste Termin mit Uhrzeit danach begonnen hat */
   function endsAt(it, its) {
+    if (it.vorabend) return '00:00';   /* der Vorabend ist am Sonntag schon vorbei */
     /* Ende vor dem Beginn = nach Mitternacht: am Tag selbst erst mit dem Tagesende vorbei */
     if (it.time) return it.ende ? (it.ende < it.time ? '24:00' : it.ende) : it.time;
     if (!it.sort) return '';

@@ -74,7 +74,7 @@
     for (const b of root.querySelectorAll('[data-wk="prev"]')) b.disabled = from <= isoOf(addDays(thisMonday(), -BACK * 7));
     for (const b of root.querySelectorAll('[data-wk="next"]')) b.disabled = from >= isoOf(addDays(thisMonday(), AHEAD * 7));
 
-    const inWeek = items.filter((it) => it.date >= first && it.date <= to);
+    const inWeek = items.filter((it) => it.date >= first && it.date <= to && !it.nurMonat);
     const days = DAY_KEYS.map((key, i) => ({ key, iso: isoOf(addDays(monday, i - 1)) }))
       .filter((d) => day === 'alle' || d.key === day);
     root.querySelector('.wk-list').innerHTML = days.map(({ key, iso }) =>

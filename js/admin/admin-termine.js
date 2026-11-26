@@ -28,7 +28,17 @@
   const sortKey = (t) => `${t.datum}${t.zeit || '99'}`;
   const byDate = (a, b) => sortKey(a).localeCompare(sortKey(b));
   /* Ein Termin ist vorbei, wenn sein letzter Tag vor heute liegt */
-  const isPast = (t) => (t.bis || t.datum) < A.isoToday();
+  const isPast = (t) => (t.wdh ? (t.wdhBis || '9999-12-31') : (t.bis || t.datum)) < A.isoToday();
+  const NAMES = { 1: '1.', 2: '2.', 3: '3.', 4: '4.', 5: '5.', L: 'letzten' };
+  /* Wiederholung in Worten: "jeden Sonntag", "jeden 1. und 3. Sonntag im Monat" */
+  function wdhText(t) {
+    const r = String(t.wdh || '');
+    if (!r) return '';
+    const tag = HD.WEEKDAYS[HD.dateFromIso(t.datum).getDay()];
+    if (r === 'woche') return `jeden ${tag}`;
+    const n = r.split(',').map((x) => NAMES[x]).filter(Boolean);
+    return `jeden ${n.length > 1 ? `${n.slice(0, -1).join(', ')} und ${n[n.length - 1]}` : n[0]} ${tag} im Monat`;
+  }
   const keyOf = (t) => `${t.datum}-${HD.slug(t.titel, 40)}`;
 
   /* Adresse pruefen: Seite dieser Website (pages/…) oder https-Adresse */
@@ -56,7 +66,7 @@
   function rowHTML(t, i) {
     const dt = HD.dateFromIso(t.datum);
     const time = t.zeit ? `${t.zeit}${t.ende ? `–${t.ende}` : ''}` : '';
-    const meta = [t.art, t.bis && t.bis > t.datum ? `bis ${A.fmtDate(t.bis)}` : '', t.ort].filter(Boolean).join(' · ');
+    const meta = [t.art, wdhText(t), t.woche === false ? 'nicht im Wochenkalender' : '', t.bis && t.bis > t.datum ? `bis ${A.fmtDate(t.bis)}` : '', t.ort].filter(Boolean).join(' · ');
     return `<li class="adm-row" data-key="${esc(keyOf(t))}">` +
       `<button type="button" class="adm-row-open" data-i="${i}">` +
         `<span class="adm-date"><span class="adm-day">${dt.getDate()}</span><span class="adm-wd">${esc(HD.MONTHS_SHORT[dt.getMonth()])} ${dt.getFullYear()}</span></span>` +
@@ -115,6 +125,17 @@
     $('f-title').value = t ? t.titel : '';
     $('f-text').value = t ? t.text || '' : '';
     $('f-link').value = t ? t.link || '' : '';
+    $('f-woche').checked = !t || t.woche !== false;
+    const r = t ? String(t.wdh || '') : '';
+    $('f-wdh').value = !r ? '' : r === 'woche' ? 'woche' : 'monat';
+    $('f-wdh-bis').value = t ? t.wdhBis || '' : '';
+    document.querySelectorAll('#f-wdh-n-wrap [data-n]').forEach((c) => { c.checked = r !== 'woche' && r.split(',').includes(c.dataset.n); });
+    syncWdh();
+  }
+  function syncWdh() {
+    const v = $('f-wdh').value;
+    $('f-wdh-bis-wrap').hidden = !v;
+    $('f-wdh-n-wrap').hidden = v !== 'monat';
   }
 
   /* Weitere Tage: derselbe Termin an mehreren Tagen auf einmal (je Tag ein Eintrag) */
@@ -176,15 +197,22 @@
     if (!clean($('f-art').value)) errors.push([$('f-art'), 'Bitte eine Art wählen oder eintragen.']);
     if (!titel) errors.push([$('f-title'), 'Bitte einen Titel eintragen.']);
     if (link === null) errors.push([$('f-link'), 'Diese Adresse sieht nicht richtig aus, z. B. www.beispiel.at oder pages/kalender.html.']);
+    const wv = $('f-wdh').value;
+    const ns = [...document.querySelectorAll('#f-wdh-n-wrap [data-n]')].filter((c) => c.checked).map((c) => c.dataset.n);
+    const wdhBis = HD.isoDate($('f-wdh-bis').value);
+    if (wv === 'monat' && !ns.length) errors.push([$('f-wdh'), 'Bitte ankreuzen, an welchem Wochentag im Monat (z. B. 1.).']);
+    if (wv && wdhBis && datum && wdhBis < datum) errors.push([$('f-wdh-bis'), 'Das Ende der Wiederholung liegt vor dem Datum.']);
     if (errors.length) {
       A.showErrors(form, errors);
       return;
     }
 
     const termin = {
-      datum, bis: bis && bis > datum ? bis : '', zeit, ende,
+      datum, bis: !wv && bis && bis > datum ? bis : '', zeit, ende,
       art: clean($('f-art').value), titel, ort: clean($('f-ort').value),
-      text: cleanText($('f-text').value), link: link || ''
+      text: cleanText($('f-text').value), link: link || '',
+      ...(wv ? { wdh: wv === 'woche' ? 'woche' : ['1', '2', '3', '4', '5', 'L'].filter((n) => ns.includes(n)).join(','), ...(wdhBis ? { wdhBis } : {}) } : {}),
+      ...($('f-woche').checked ? {} : { woche: false })
     };
     const old = editIndex >= 0 ? termine[editIndex] : null;
     const btn = $('tm-save');
@@ -253,6 +281,7 @@
     $('tm-form').addEventListener('submit', save);
     nextDayHint = A.wireNextDay($('f-time'), $('f-end'), $('f-end-next'), () => !HD.isoDate($('f-bis').value));
     $('f-bis').addEventListener('change', nextDayHint);
+    $('f-wdh').addEventListener('change', syncWdh);
     $('f-more-add').addEventListener('click', () => addMore().focus());
     $('f-more').addEventListener('click', (ev) => {
       const del = ev.target.closest('[data-more-del]');

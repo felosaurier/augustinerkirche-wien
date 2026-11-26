@@ -60,7 +60,7 @@
     logoColor = main;
   }
 
-  const timeText = (it) => (it.label ? it.label : it.time ? `${it.time.replace(/^0/, '')} Uhr` : '');
+  const timeText = (it) => (it.vorabend && it.time ? `Sa ${it.time.replace(/^0/, '')} Uhr` : it.label ? it.label : it.time ? `${it.time.replace(/^0/, '')} Uhr` : '');
 
   /* Zelebrant nur mit Vornamen: "Dechant P. Mag. Matthias Schlögl OSA" wird "P. Matthias" (andere Titel bleiben) */
   const zelKurz = (z) => {
@@ -114,7 +114,7 @@
       out.push({
         date: dt, dow, wd: WD[dow], red: dow === 0,
         info: inf ? [inf.tag, ...inf.heilige].filter(Boolean) : [],
-        items: items.filter((it) => it.date === iso && !it.hidden && !it.cancelled).map((it) => itemData(it, dow === 0 || dow === 6))
+        items: items.filter((it) => it.date === iso && !it.hidden && !it.cancelled && !it.nurMonat).map((it) => itemData(it, dow === 0 || dow === 6))
       });
     }
     return out;

@@ -84,6 +84,33 @@
           <input class="adm-input" type="time" id="f-end" aria-describedby="f-end-next"/>
           <span class="adm-next-day" id="f-end-next" hidden>endet am nächsten Tag</span>
         </div>
+        <div class="adm-field">
+          <label class="adm-label" for="f-wdh">Wiederholung</label>
+          <select class="adm-input" id="f-wdh">
+            <option value="">Einmalig</option>
+            <option value="woche">Jede Woche (am Wochentag des Datums)</option>
+            <option value="monat">Jeden Monat, an bestimmten Wochentagen</option>
+          </select>
+        </div>
+        <div class="adm-field" id="f-wdh-bis-wrap" hidden>
+          <label class="adm-label" for="f-wdh-bis">Wiederholen bis <span class="adm-opt">leer = laufend</span></label>
+          <input class="adm-input" type="date" id="f-wdh-bis"/>
+        </div>
+        <div class="adm-field full" id="f-wdh-n-wrap" role="group" aria-labelledby="f-wdh-n-l" hidden>
+          <span class="adm-label" id="f-wdh-n-l">Welcher Wochentag im Monat? <span class="adm-opt">der Wochentag ist der des Datums, z. B. Sonntag</span></span>
+          <div class="tm-wdh-n">
+            <label class="adm-check"><input type="checkbox" data-n="1"/>1.</label>
+            <label class="adm-check"><input type="checkbox" data-n="2"/>2.</label>
+            <label class="adm-check"><input type="checkbox" data-n="3"/>3.</label>
+            <label class="adm-check"><input type="checkbox" data-n="4"/>4.</label>
+            <label class="adm-check"><input type="checkbox" data-n="5"/>5.</label>
+            <label class="adm-check"><input type="checkbox" data-n="L"/>letzter</label>
+          </div>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-check"><input type="checkbox" id="f-woche" checked/>Im Wochenkalender anzeigen</label>
+          <span class="adm-hint">Ohne Haken steht der Termin nur im Monatskalender.</span>
+        </div>
         <div class="adm-field full" role="group" aria-labelledby="f-more-l">
           <span class="adm-label" id="f-more-l">Weitere Tage <span class="adm-opt">derselbe Termin an anderen Tagen, z. B. jede Firmvorbereitung</span></span>
           <div id="f-more" class="tm-more"></div>

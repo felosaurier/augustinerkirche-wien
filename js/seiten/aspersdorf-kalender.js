@@ -86,7 +86,12 @@
     }
     const its = AD.items(data, von, bis);
     /* Monat: nur Tage mit Terminen; Woche: alle acht Tage */
-    if (view === 'monat') days = [...new Set(its.map((it) => it.date))];
+    /* Auch ohne Gottesdienst steht der Sonntag mit seiner Bezeichnung da (z. B. wenn die Messe am Vorabend ist) */
+    if (view === 'monat') {
+      const sonntage = [];
+      for (let d = new Date(month.getFullYear(), month.getMonth(), 1); isoOf(d) <= bis; d = addDays(d, 1)) if (d.getDay() === 0) sonntage.push(isoOf(d));
+      days = [...new Set([...its.map((it) => it.date), ...sonntage])].sort();
+    }
     list.innerHTML = days.length
       ? days.map((iso) => KD.dayHTML(iso, its.filter((it) => it.date === iso), todayIso,
         { base, empty: 'Keine Termine', extraClass: 'wk-day', id: `asp-${iso}` })).join('')
