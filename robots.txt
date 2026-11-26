@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /admin/
 
-Sitemap: https://augustinerkirche.augustiner.at/sitemap.xml
+Sitemap: https://augustinerkirche.at/sitemap.xml

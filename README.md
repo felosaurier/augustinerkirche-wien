@@ -438,7 +438,7 @@ Im **Impressum** und in der **Datenschutzerklärung** (Verwaltung → Einstellun
 
 Texte und Bilder wurden, wo möglich, von den offiziellen Seiten übernommen:
 
-[augustinerkirche.augustiner.at](https://augustinerkirche.augustiner.at) &nbsp;·&nbsp; [hochamt.augustiner.at](https://hochamt.augustiner.at) &nbsp;·&nbsp; [aspersdorf.augustiner.at](https://aspersdorf.augustiner.at) &nbsp;·&nbsp; [augustiner.at](https://www.augustiner.at)
+[augustinerkirche.at](https://augustinerkirche.at) &nbsp;·&nbsp; [hochamt.augustiner.at](https://hochamt.augustiner.at) &nbsp;·&nbsp; [aspersdorf.augustiner.at](https://aspersdorf.augustiner.at) &nbsp;·&nbsp; [augustiner.at](https://www.augustiner.at)
 
 ## Lizenz
 
