@@ -118,7 +118,7 @@
        [Text](Adresse)   Link (Adressen der Website relativ zur Wurzel, Praefix `base`)
        [Text](mailto:name@beispiel.at)   E-Mail-Link (verschluesselt wie mailHTML)
        [Text](tel:+43 1 533 70 99)       Telefon-Link
-     Jeder Zeilenumbruch (Enter) wird ein <br>. E-Mail- und https-Adressen werden
+     Jeder Zeilenumbruch (Enter) wird ein <br>; [br] ist eine neue Zeile im selben Absatz. E-Mail- und https-Adressen werden
      automatisch verlinkt. Mit links: false (z. B. im Kurztext einer Karte, die selbst
      ein Link ist) bleibt es bei der Formatierung. */
   /* Ein Zeichen zaehlt nur, wenn direkt danach bzw. davor kein Leerzeichen steht ("3 * 4" bleibt Text);
@@ -134,6 +134,8 @@
   function richText(s, base = '', opts = {}) {
     const links = opts.links !== false;
     const text = String(s ?? '').replace(/\r\n?/g, '\n');
+    /* [br] = neue Zeile im selben Absatz (auch in Feldern, in denen jede Zeile ein Absatz ist) */
+    if (/\[br\]/i.test(text)) return text.split(/\s*\[br\]\s*/i).map((l) => richText(l, base, opts)).join('<br>');
     if (text.includes('\n')) return text.split('\n').map((l) => richText(l, base, opts)).join('<br>');
     if (text.length > RICH_MAX) return richText(text.slice(0, RICH_MAX), base, opts) + esc(text.slice(RICH_MAX));
     let html = '';
@@ -169,7 +171,7 @@
   /* Text ohne Formatierungszeichen, z. B. fuer Seitentitel, Bildbeschreibungen und Suche;
      verschachtelte Formate (__~~Wort~~__) werden Schicht fuer Schicht entfernt */
   function plainText(s) {
-    let text = String(s ?? '');
+    let text = String(s ?? '').replace(/\s*\[br\]\s*/gi, ' ');
     for (let i = 0; i < 6; i++) {
       const next = stripOnce(text);
       if (next === text) break;

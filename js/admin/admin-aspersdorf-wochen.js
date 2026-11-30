@@ -48,9 +48,9 @@
   }
 
   function render() {
-    $('aw-count').textContent = wochen.length === 1 ? '1 Wochenblatt' : `${wochen.length} Wochenblätter`;
+    $('aw-count').textContent = wochen.length === 1 ? '1 Monatsblatt' : `${wochen.length} Monatsblätter`;
     if (!wochen.length) {
-      $('aw-list').innerHTML = `<div class="adm-empty"><p class="adm-empty-title">Noch kein Wochenblatt hochgeladen</p><button type="button" class="btn btn-gold" data-act="new">${icon('plus')}Wochenblatt hinzufügen</button></div>`;
+      $('aw-list').innerHTML = `<div class="adm-empty"><p class="adm-empty-title">Noch kein Monatsblatt hochgeladen</p><button type="button" class="btn btn-gold" data-act="new">${icon('plus')}Monatsblatt hinzufügen</button></div>`;
       return;
     }
     $('aw-list').innerHTML = '<ul class="adm-rows">' + wochen.map((w, i) =>
@@ -168,7 +168,7 @@
     $('f-datum').value = w ? w.datum : A.isoToday();
     $('f-titel').value = w ? w.titel || '' : '';
     $('aw-dlg-tag').textContent = w ? 'Bearbeiten' : 'Hinzufügen';
-    $('aw-dlg-title').textContent = w ? label(w) : 'Neues Wochenblatt';
+    $('aw-dlg-title').textContent = w ? label(w) : 'Neues Monatsblatt';
     $('aw-delete').hidden = !w;
     showFile();
     renderImage();
@@ -224,7 +224,7 @@
       render();
       flash(entry.datei);
       A.toast(direct ? `Gespeichert: ${label(entry)}.` : `${label(entry)} übernommen. Bitte unten die Dateien herunterladen.`);
-      A.log(`Wochenblatt Aspersdorf ${old ? 'geändert' : 'hochgeladen'}: ${label(entry)}`);
+      A.log(`Monatsblatt Aspersdorf ${old ? 'geändert' : 'hochgeladen'}: ${label(entry)}`);
     } catch (err) {
       A.toast(`Speichern nicht möglich: ${err.message}`, 'err');
     } finally {
@@ -235,7 +235,7 @@
   async function remove(i) {
     const w = wochen[i];
     const ok = await A.confirmBox({
-      title: 'Wochenblatt entfernen?',
+      title: 'Monatsblatt entfernen?',
       html: `<strong>${esc(label(w))}</strong><br>${esc(A.fileName(w.datei))}<br><br>Das Blatt verschwindet von der Seite Pfarre Aspersdorf → Gottesdienste &amp; Kalender, die PDF-Datei wird gelöscht.`,
       ok: 'Entfernen', danger: true
     });
@@ -247,7 +247,7 @@
       if ($('aw-dlg').open) $('aw-dlg').close();
       render();
       A.toast(direct ? `Entfernt: ${label(w)}.` : 'Entfernt. Bitte unten die Datei herunterladen.');
-      A.log(`Wochenblatt Aspersdorf entfernt: ${label(w)}`);
+      A.log(`Monatsblatt Aspersdorf entfernt: ${label(w)}`);
     } catch (err) {
       A.toast(`Entfernen nicht möglich: ${err.message}`, 'err');
     }

@@ -23,6 +23,7 @@
   const BEREICHE = {
     kirche: { name: 'Augustinerkirche', seite: 'pages/augustinerkirche.html' },
     aspersdorf: { name: 'Aspersdorf', seite: 'pages/aspersdorf.html' },
+    kontakt: { name: 'Kontakt', seite: 'pages/kontakt.html' },
     musik: { name: 'Kirchenmusik', seite: 'pages/musik.html', seiten: ['pages/musik.html', 'pages/orgel-rieger.html', 'pages/orgel-reil.html'] }
   };
   /* Gruppen in der Liste (Ueberschrift + Schluessel); Abschnitte ohne Gruppe kommen am Ende */
@@ -30,7 +31,7 @@
     kirche: [
       ['Pfarre & Kloster', ['kirche-pfarre', 'kirche-pfarrer', 'kirche-kanzlei', 'kirche-seelsorger']],
       ['Gemeindeleben', ['kirche-sakramente', 'kirche-sakr-taufe', 'kirche-sakr-eucharistie', 'kirche-sakr-firmung', 'kirche-sakr-busse', 'kirche-sakr-trauung', 'kirche-sakr-weihe', 'kirche-sakr-krankensalbung', 'kirche-sakr-sterbebegleitung', 'kirche-wiedereintritt']],
-      ['Augustinerkirche', ['kirche-geschichte', 'kirche-fuehrungen']]
+      ['Augustinerkirche', ['kirche-geschichte-text', 'kirche-fuehrungen']]
     ],
     aspersdorf: [
       ['Leitung & Gremien', ['asp-leitung', 'asp-pgr', 'asp-vwr']],
@@ -38,6 +39,9 @@
       ['Monatsblatt', ['asp-anstoss']],
       ['Sakramente & Pfarrleben', ['asp-sakramente', 'asp-sakr-taufe', 'asp-sakr-eucharistie', 'asp-sakr-firmung', 'asp-sakr-busse', 'asp-sakr-trauung', 'asp-sakr-weihe', 'asp-sakr-krankensalbung', 'asp-sakr-sterbefall', 'asp-wiedereintritt', 'asp-dienste']],
       ['Pfarrfriedhof', ['asp-friedhof']]
+    ],
+    kontakt: [
+      ['Seite „Kontakt“', ['kontakt-intro', 'kontakt-anliegen-text', 'kontakt-anliegen', 'kontakt-anfahrt', 'kontakt-weitere']]
     ],
     musik: [
       ['Hochämter', ['musik-hochaemter']],

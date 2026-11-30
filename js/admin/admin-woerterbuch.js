@@ -118,6 +118,11 @@
     const regeln = (window.AugWoerter && window.AugWoerter.en && window.AugWoerter.en.REGELN) || [];
     const abgedeckt = (t) => /^[a-zäöü]+$/.test(t) || /\+/.test(t) || / von St\. Augustin$/.test(t) || regeln.some(([re]) => re.test(t));
     miss = [...teile].filter((t) => t && !abgedeckt(t) && !keys.includes(t)).sort((a, b) => a.localeCompare(b, 'de'));
+    /* Zeittafel der Geschichte: ganze Saetze, nicht an Klammern zerlegen, ans Ende */
+    try {
+      const g = ((await A.readJSON('data/geschichte.json')).eintraege || []).map((e) => clean(e.text)).filter((t) => t && !keys.includes(t));
+      miss.push(...g);
+    } catch (e) { /* Datei fehlt */ }
   }
 
   /* ---------- Bearbeiten ---------- */

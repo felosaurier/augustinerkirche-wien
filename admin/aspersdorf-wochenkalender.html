@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"/>
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="referrer" content="same-origin"/>
+<meta name="theme-color" content="#10192e"/>
+<link rel="icon" href="../favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png"/>
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"/>
+<title>Aspersdorf: Wochenkalender — Verwaltung Augustinerkirche Wien</title>
+<link rel="stylesheet" href="../css/style.css"/>
+<link rel="stylesheet" href="../css/admin.css"/>
+<script src="../js/gemeinsam/hochaemter-data.js"></script>
+<script src="../js/gemeinsam/kalender-daten.js"></script>
+<script src="../js/gemeinsam/aspersdorf-daten.js"></script>
+<script src="../js/admin/admin.js"></script>
+<script src="../js/admin/admin-aspersdorf-wochenkalender.js" defer></script>
+</head>
+<body class="adm">
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<header class="adm-top" id="adm-top"></header>
+
+<div class="adm-head">
+  <div class="adm-head-in">
+    <div>
+      <div class="ph-tag">Verwaltung</div>
+      <h1 class="ph-title">Wochenkalender <em>pflegen</em></h1>
+      <p class="ph-sub">Hier stehen schon alle Termine der Pfarre St. Georg aus dem <a href="../pages/aspersdorf-kalender.html" target="_blank" rel="noopener">Kalender</a>: die festen <a href="aspersdorf-gottesdienste.html">Gottesdienstzeiten</a> und die <a href="aspersdorf-termine.html">Termine</a>. Bei jedem Gottesdienst tragen Sie Hinweis, Intention, Musik, Lesungen und mehr ein; es sind dieselben Angaben wie im <a href="aspersdorf-monatsblatt.html">Monatsblatt</a>, Sie können sie an beiden Stellen eintragen. Oder Sie lassen einen Termin entfallen. Er steht dann nicht mehr im Kalender; hier in der Verwaltung bleibt er durchgestrichen sichtbar. Die Gottesdienstzeiten selbst bleiben dabei unverändert. Ein neuer Termin, den Sie hier anlegen, steht auch unter <a href="aspersdorf-termine.html">Termine</a>, und jeder Termin von dort steht hier.</p>
+    </div>
+  </div>
+</div>
+
+<main class="adm-main" id="main">
+  <div data-adm-folder></div>
+
+  <div class="wk-nav" role="group" aria-label="Woche wählen">
+    <div class="wk-arrows">
+      <button type="button" class="wk-arrow" id="wk-prev" aria-label="Vorige Woche" title="Vorige Woche" data-icon="left"></button>
+      <button type="button" class="wk-arrow" id="wk-next" aria-label="Nächste Woche" title="Nächste Woche" data-icon="right"></button>
+    </div>
+    <h2 class="wk-nav-title" id="wk-title" aria-live="polite"></h2>
+    <div class="wk-nav-side">
+      <button type="button" class="wk-nav-today" id="wk-today">Diese Woche</button>
+      <label class="visually-hidden" for="wk-date">Woche mit dem Tag</label>
+      <input class="adm-input wk-nav-date" type="date" id="wk-date" title="Woche mit diesem Tag zeigen"/>
+    </div>
+  </div>
+  <p class="adm-count" id="wk-count" role="status"></p>
+  <div id="wk-list"><p class="adm-muted">Wird geladen …</p></div>
+
+  <div class="wk-nav wk-nav-bottom" role="group" aria-label="Woche wählen (unten)">
+    <button type="button" class="wk-step" id="wk-prev2" data-icon="left">Vorige Woche</button>
+    <button type="button" class="wk-nav-today" id="wk-today2">Diese Woche</button>
+    <button type="button" class="wk-step wk-step-next" id="wk-next2">Nächste Woche<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</main>
+
+<!-- Termin bearbeiten -->
+<dialog class="adm-dialog w640" id="te-dlg" aria-labelledby="te-dlg-title">
+  <div class="adm-dlg-head">
+    <div>
+      <div class="adm-dlg-tag" id="te-dlg-tag">Neuer Termin</div>
+      <h2 class="adm-dlg-title" id="te-dlg-title">Termin</h2>
+    </div>
+    <button type="button" class="adm-dlg-close" data-close aria-label="Fenster schließen" data-icon="close"></button>
+  </div>
+  <form id="te-form" class="adm-dlg-body" novalidate autocomplete="off">
+    <fieldset class="adm-fs">
+      <legend>Termin</legend>
+      <div class="adm-grid">
+        <div class="adm-field full adm-strong" id="te-when-text" hidden></div>
+        <div id="te-new" class="adm-field full adm-contents">
+          <div class="adm-field" id="te-zeit-field">
+            <label class="adm-label" for="te-zeit">Beginn<span class="adm-req">Pflichtfeld</span></label>
+            <input class="adm-input" type="time" id="te-zeit" step="300"/>
+          </div>
+          <div class="adm-field" id="te-nach-field" hidden>
+            <label class="adm-label" for="te-nach">Anschließend an<span class="adm-req">Pflichtfeld</span></label>
+            <select class="adm-input" id="te-nach"></select>
+          </div>
+          <div class="adm-field full">
+            <label class="adm-check"><input type="checkbox" id="te-anschl"/>ohne Uhrzeit, „anschließend“ an einen anderen Termin</label>
+          </div>
+        </div>
+        <div class="adm-field full" id="te-art-field">
+          <label class="adm-label" for="te-art">Art <span class="adm-opt">nur bei einem neuen Termin: er erscheint auch unter Termine</span></label>
+          <input class="adm-input" type="text" id="te-art" list="dl-te-art" maxlength="40" autocomplete="off"/>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-label" for="te-name">Bezeichnung<span class="adm-req">Pflichtfeld</span></label>
+          <input class="adm-input" type="text" id="te-name" list="dl-te-name" required/>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset class="adm-fs">
+      <legend>Angaben zum Gottesdienst</legend>
+      <div class="adm-grid">
+        <div class="adm-field">
+          <label class="adm-label" for="te-zelebrant">Zelebrant <span class="adm-opt">freiwillig</span></label>
+          <input class="adm-input" type="text" id="te-zelebrant" maxlength="200" placeholder="z. B. Pfarrvikar"/>
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="te-ort">Ort</label>
+          <input class="adm-input" type="text" id="te-ort" list="dl-te-ort" maxlength="200"/>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-label" for="te-hinweis">Hinweis <span class="adm-opt">freiwillig, z. B. mit Adventkranz-Segnung</span></label>
+          <input class="adm-input" type="text" id="te-hinweis" maxlength="200"/>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-label" for="te-fuer">Intention <span class="adm-opt">für wen die Messe gefeiert wird</span></label>
+          <input class="adm-input" type="text" id="te-fuer" maxlength="200" placeholder="z. B. + Vorname Nachname"/>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-label" for="te-musik">Musik <span class="adm-opt">freiwillig</span></label>
+          <input class="adm-input" type="text" id="te-musik" maxlength="200" placeholder="z. B. Chor oder Orgel"/>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-check"><input type="checkbox" id="te-off"/>Entfällt (steht nicht mehr im Kalender)</label>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset class="adm-fs adm-fold-fs">
+      <legend class="visually-hidden">Weitere Angaben fürs Monatsblatt</legend>
+      <details class="adm-fold" data-fold="auto">
+        <summary>Weitere Angaben fürs Monatsblatt <span class="adm-fold-meta"></span></summary>
+        <div class="adm-fold-body">
+          <p class="adm-hint adm-fs-lead">Diese Angaben sind dieselben wie unter <a href="aspersdorf-monatsblatt.html">Monatsblatt erstellen</a>: was Sie dort oder hier eintragen, steht an beiden Stellen.</p>
+          <div class="adm-grid">
+            <div class="adm-field"><label class="adm-label" for="te-lk">LK (Lektor/en)</label><input class="adm-input" type="text" id="te-lk" maxlength="200" data-d="lk"/></div>
+            <div class="adm-field"><label class="adm-label" for="te-l1">L1 (1. Lesung)</label><input class="adm-input" type="text" id="te-l1" maxlength="200" data-d="l1" placeholder="z. B. Weish 6,12-16"/></div>
+            <div class="adm-field"><label class="adm-label" for="te-kh">KH (Kommunionhelfer/in)</label><input class="adm-input" type="text" id="te-kh" maxlength="200" data-d="kh"/></div>
+            <div class="adm-field"><label class="adm-label" for="te-l2">L2 (2. Lesung)</label><input class="adm-input" type="text" id="te-l2" maxlength="200" data-d="l2"/></div>
+            <div class="adm-field"><label class="adm-label" for="te-mini">Ministrant/inn/en</label><input class="adm-input" type="text" id="te-mini" maxlength="200" data-d="mini" placeholder="z. B. I + II"/></div>
+            <div class="adm-field"><label class="adm-label" for="te-ev">Ev (Evangelium)</label><input class="adm-input" type="text" id="te-ev" maxlength="200" data-d="ev" placeholder="z. B. Mt 25,1-13"/></div>
+            <div class="adm-field full"><label class="adm-label" for="te-zusatz">Fette Zeile darunter</label><input class="adm-input" type="text" id="te-zusatz" maxlength="200" data-d="zusatz" placeholder="z. B. Gräber-Gang &amp; Gräber-Segnung"/></div>
+            <div class="adm-field full"><label class="adm-label" for="te-rechts">Rechts statt Kirchenjahr/Heiligem</label><input class="adm-input" type="text" id="te-rechts" maxlength="200" data-d="rechts" placeholder="z. B. Hl. Martin | Bischof von Tours (| = neue Zeile, - = nichts)"/></div>
+          </div>
+        </div>
+      </details>
+    </fieldset>
+  </form>
+  <div class="adm-dlg-foot">
+    <div class="adm-dlg-foot-l">
+      <button type="button" class="adm-act danger" id="te-delete" data-icon="trash" hidden>Termin löschen</button>
+    </div>
+    <div class="adm-dlg-foot-r">
+      <button type="button" class="btn btn-quiet" data-close>Abbrechen</button>
+      <button type="submit" form="te-form" class="btn btn-dark" id="te-save" data-icon="check">Speichern</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Tag bearbeiten -->
+<dialog class="adm-dialog small w560" id="td-dlg" aria-labelledby="td-dlg-title">
+  <div class="adm-dlg-head">
+    <div>
+      <div class="adm-dlg-tag">Tag</div>
+      <h2 class="adm-dlg-title" id="td-dlg-title">Tag</h2>
+    </div>
+    <button type="button" class="adm-dlg-close" data-close aria-label="Fenster schließen" data-icon="close"></button>
+  </div>
+  <form id="td-form" class="adm-dlg-body" novalidate autocomplete="off">
+    <fieldset class="adm-fs">
+      <legend>Im Kalender neben dem Datum</legend>
+      <div class="adm-grid">
+        <div class="adm-field full">
+          <label class="adm-label" for="td-tag">Tagesbezeichnung <span class="adm-opt">z. B. 28. Sonntag im Jahreskreis, Vom Tag</span></label>
+          <input class="adm-input" type="text" id="td-tag"/>
+          <p class="adm-hint" id="td-tag-auto"></p>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-label" for="td-heilige">Heilige und Gedenktage <span class="adm-opt">eine Zeile je Eintrag</span></label>
+          <textarea class="adm-input" id="td-heilige" rows="4" placeholder="Hl. Georg"></textarea>
+        </div>
+      </div>
+    </fieldset>
+  </form>
+  <div class="adm-dlg-foot">
+    <div class="adm-dlg-foot-l"></div>
+    <div class="adm-dlg-foot-r">
+      <button type="button" class="btn btn-quiet" data-close>Abbrechen</button>
+      <button type="submit" form="td-form" class="btn btn-dark" id="td-save" data-icon="check">Speichern</button>
+    </div>
+  </div>
+</dialog>
+
+<datalist id="dl-te-name"><option value="Heilige Messe"></option><option value="Vorabendmesse"></option><option value="Rosenkranz"></option><option value="Beichtgelegenheit"></option><option value="Sprechstunde des Pfarrvikars"></option></datalist>
+<datalist id="dl-te-art"><option value="Gottesdienst"></option><option value="Fest"></option><option value="Andacht"></option><option value="Ausflug"></option><option value="Vortrag"></option><option value="Wallfahrt"></option><option value="Konzert"></option><option value="Sonstiges"></option></datalist>
+<datalist id="dl-te-ort"><option value="Pfarrkirche St. Georg"></option><option value="Pfarrhaus"></option><option value="Pfarrheim"></option><option value="Friedhof Aspersdorf"></option></datalist>
+
+</body>
+</html>

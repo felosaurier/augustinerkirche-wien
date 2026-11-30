@@ -17,6 +17,16 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
+/* offline.html erscheint unter der Adresse der angefragten Seite (z. B. /pages/kontakt.html): ihre relativen
+   Pfade (css/, assets/, index.html) wuerden dann unter /pages/ gesucht. Darum hier an die Wurzel haengen;
+   href="" (Erneut versuchen) bleibt, damit es die angefragte Seite neu laedt. */
+async function offlineSeite(c) {
+  const r = await c.match(root + 'offline.html');
+  if (!r) return Response.error();
+  const html = (await r.text()).replace(/\b(href|src)="(?![a-z][a-z0-9+.-]*:|\/|#|")/gi, `$1="${root}`);
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
 const nurNetz = /\.(?:mp4|webm|mp3|m4a|ogg|wav|pdf)$/i;
 const bild = /\.(?:webp|png|jpe?g|gif|svg|ico)$/i;
 
@@ -53,7 +63,7 @@ self.addEventListener('fetch', (e) => {
     const c = await caches.open(CACHE);
     const alt = await c.match(req, { ignoreSearch: req.mode === 'navigate' });
     if (alt) return alt;
-    if (req.mode === 'navigate') return c.match(root + 'offline.html');
+    if (req.mode === 'navigate') return offlineSeite(c);
     return Response.error();
   }));
 });

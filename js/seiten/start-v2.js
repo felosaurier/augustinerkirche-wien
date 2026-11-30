@@ -24,15 +24,18 @@
     io.observe(end);
   }
 
-  /* "Heute in der Augustinerkirche": die Gottesdienste (und Konzerte, Veranstaltungen) des Tages aus den
+  /* "Heute in der Augustinerkirche": nur Hochaemter, Gottesdienste, Tagzeitenliturgie und Konzerte des Tages aus den
      gemeinsamen Kalenderdaten (js/gemeinsam/kalender-daten.js: Wochenkalender, Gottesdienstplan, Hochämter, Ausfälle).
      Ist heute nichts mehr, steht der nächste Tag mit Terminen da. */
-  const ZEIGEN = new Set(['hochamt', 'gottesdienst', 'tagzeit', 'konzert', 'veranstaltung']);
+  /* Übersetzte Startseiten liegen in en/, it/ … : Daten und Bilder aus dem Hauptordner */
+  const BASE = document.documentElement.lang === 'de' ? '' : '../';
+  /* Runden und sonstige Veranstaltungen stehen nur im Kalender */
+  const ZEIGEN = new Set(['hochamt', 'gottesdienst', 'tagzeit', 'konzert']);
   let kalender = null;
   function kalenderDaten() {
     const KD = window.KalenderDaten;
     if (!KD || !HD) return Promise.reject(new Error('fehlt'));
-    if (!kalender) kalender = KD.load('');
+    if (!kalender) kalender = KD.load(BASE);
     return kalender;
   }
   const isoHeute = (d) => `${d.getFullYear()}-${HD.pad(d.getMonth() + 1)}-${HD.pad(d.getDate())}`;
@@ -95,7 +98,7 @@
       hl.textContent = zeile;
     } else if (hl) hl.remove();
     /* Jede Karte: Uhrzeit, Zustand (Jetzt, Als Nächstes, Vorbei), Art, Titel, Angaben; Hochamt mit Link zum Programm */
-    const ART = { hochamt: T('Hochamt mit Chor & Orchester'), gottesdienst: T('Gottesdienst'), tagzeit: T('Tagzeitenliturgie'), konzert: T('Konzert'), veranstaltung: T('Veranstaltung') };
+    const ART = { hochamt: T('Hochamt mit Chor & Orchester'), gottesdienst: T('Gottesdienst'), tagzeit: T('Tagzeitenliturgie'), konzert: T('Konzert') };
     const minuten = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
     const nun = jetzt.getHours() * 60 + jetzt.getMinutes();
     const naechstes = liste.find((it) => !(tag === heute && vorbei(it)));
@@ -156,7 +159,7 @@
   async function initEntdecken() {
     let data = null;
     try {
-      const res = await fetch('data/entdecken.json', { cache: 'no-cache' });
+      const res = await fetch(`${BASE}data/entdecken.json`, { cache: 'no-cache' });
       if (res.ok) data = await res.json();
     } catch { /* ohne Datei die Standardbilder */ }
     const bilder = data && data.bilder && typeof data.bilder === 'object' ? data.bilder : {};
@@ -170,7 +173,7 @@
       const b = bilder[card.dataset.entdecken];
       const img = card.querySelector('.v3-way-img img');
       if (!img || !b || typeof b.bild !== 'string' || !/^assets\/img\/[^?#]+\.(webp|jpe?g|png)$/i.test(b.bild)) continue;
-      img.src = encodeURI(window.AugBild ? window.AugBild.vorschau(b.bild) : b.bild);   /* kleine Karte: immer die kleine Fassung */
+      img.src = BASE + encodeURI(window.AugBild ? window.AugBild.vorschau(b.bild) : b.bild);   /* kleine Karte: immer die kleine Fassung */
       img.style.objectPosition = /^\d{1,3}% \d{1,3}%$/.test(b.ausschnitt || '') ? b.ausschnitt : '';
     }
   }
@@ -189,7 +192,7 @@
         return hm ? x.dateObj.getTime() + (Number(hm[1]) * 60 + Number(hm[2])) * 60000 : null;
       };
       const ende = (x) => (beginn(x) !== null ? beginn(x) + 2 * 3600000 : x.dateObj.getTime() + 86400000);
-      const e = HD.splitByDate(await HD.load('data/hochaemter.csv')).upcoming.find((x) => ende(x) > jetzt.getTime());
+      const e = HD.splitByDate(await HD.load(`${BASE}data/hochaemter.csv`)).upcoming.find((x) => ende(x) > jetzt.getTime());
       if (!e) return;
       const d = e.dateObj;
       box.href = `${T.seite ? T.seite('pages/hochamt.html') : 'pages/hochamt.html'}?id=${encodeURIComponent(e.id)}`;

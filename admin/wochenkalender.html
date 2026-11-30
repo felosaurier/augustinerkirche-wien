@@ -72,7 +72,7 @@
 </main>
 
 <!-- Termin bearbeiten -->
-<dialog class="adm-dialog w640" id="te-dlg" aria-labelledby="te-dlg-title">
+<dialog class="adm-dialog w760" id="te-dlg" aria-labelledby="te-dlg-title">
   <div class="adm-dlg-head">
     <div>
       <div class="adm-dlg-tag" id="te-dlg-tag">Neuer Termin</div>
@@ -85,18 +85,21 @@
       <legend>Termin</legend>
       <div class="adm-grid">
         <div class="adm-field full adm-strong" id="te-when-text" hidden></div>
-        <div id="te-new" class="adm-field full adm-contents">
-          <div class="adm-field" id="te-zeit-field">
-            <label class="adm-label" for="te-zeit">Beginn<span class="adm-req">Pflichtfeld</span></label>
-            <input class="adm-input" type="time" id="te-zeit" step="300"/>
-          </div>
-          <div class="adm-field" id="te-nach-field" hidden>
-            <label class="adm-label" for="te-nach">Anschließend an<span class="adm-req">Pflichtfeld</span></label>
-            <select class="adm-input" id="te-nach"></select>
-          </div>
-          <div class="adm-field full">
-            <label class="adm-check"><input type="checkbox" id="te-anschl"/>ohne Uhrzeit, „anschließend“ an einen anderen Termin</label>
-          </div>
+        <p class="adm-hint full" id="te-new-hint">Hier nur <strong>einmalige Gottesdienste</strong> eintragen (Messe, Hochamt, Tagzeitenliturgie). Alles andere und alles, was sich wiederholt, bitte unter <a href="termine.html">Veranstaltungen</a>.</p>
+        <div class="adm-field" id="te-zeit-field">
+          <label class="adm-label" for="te-zeit">Beginn<span class="adm-req">Pflichtfeld</span></label>
+          <input class="adm-input" type="time" id="te-zeit" step="300"/>
+        </div>
+        <div class="adm-field" id="te-nach-field" hidden>
+          <label class="adm-label" for="te-nach">Anschließend an<span class="adm-req">Pflichtfeld</span></label>
+          <select class="adm-input" id="te-nach"></select>
+        </div>
+        <div class="adm-field" id="te-ende-field">
+          <label class="adm-label" for="te-ende">Ende <span class="adm-opt">freiwillig</span></label>
+          <input class="adm-input" type="time" id="te-ende" step="300"/>
+        </div>
+        <div class="adm-field full" id="te-anschl-wrap">
+          <label class="adm-check"><input type="checkbox" id="te-anschl"/>ohne Uhrzeit, „anschließend“ an einen anderen Termin</label>
         </div>
         <div class="adm-field">
           <label class="adm-label" for="te-art">Art<span class="adm-req">Pflichtfeld</span></label>
@@ -108,7 +111,7 @@
             <option value="veranstaltung">Veranstaltung (Führung, Probe, Treffen)</option>
           </select>
         </div>
-        <div class="adm-field full">
+        <div class="adm-field">
           <label class="adm-label" for="te-name">Bezeichnung<span class="adm-req">Pflichtfeld</span></label>
           <input class="adm-input" type="text" id="te-name" list="dl-te-name" required/>
         </div>
@@ -117,49 +120,24 @@
         </div>
       </div>
     </fieldset>
-    <fieldset class="adm-fs" id="te-wdh-fs">
-      <legend>Wiederholung</legend>
-      <div class="adm-grid">
-        <div class="adm-field">
-          <label class="adm-label" for="te-wdh">Wie oft?</label>
-          <select class="adm-input" id="te-wdh">
-            <option value="">Nur an diesem Tag</option>
-            <option value="woche">Jede Woche (am selben Wochentag)</option>
-            <option value="monat">Jeden Monat, an bestimmten Wochentagen</option>
-          </select>
-        </div>
-        <div class="adm-field" id="te-wdh-bis-wrap" hidden>
-          <label class="adm-label" for="te-wdh-bis">Wiederholen bis <span class="adm-opt">leer = laufend</span></label>
-          <input class="adm-input" type="date" id="te-wdh-bis"/>
-        </div>
-        <div class="adm-field full" id="te-wdh-n-wrap" role="group" hidden>
-          <span class="adm-label">Welcher Wochentag im Monat? <span class="adm-opt">z. B. der 1. Freitag</span></span>
-          <div class="tm-wdh-n">
-            <label class="adm-check"><input type="checkbox" data-n="1"/>1.</label>
-            <label class="adm-check"><input type="checkbox" data-n="2"/>2.</label>
-            <label class="adm-check"><input type="checkbox" data-n="3"/>3.</label>
-            <label class="adm-check"><input type="checkbox" data-n="4"/>4.</label>
-            <label class="adm-check"><input type="checkbox" data-n="5"/>5.</label>
-            <label class="adm-check"><input type="checkbox" data-n="L"/>letzten</label>
-          </div>
-        </div>
-        <p class="adm-hint full" id="te-wdh-hint" hidden>Ein regelmäßiger Termin wird unter <a href="termine.html">Veranstaltungen</a> gespeichert (Bezeichnung, Uhrzeit, Ort) und steht dann in jedem Wochenkalender. Zelebrant, Musik und Hinweis gelten nur für den einzelnen Tag.</p>
-      </div>
-    </fieldset>
     <fieldset class="adm-fs">
       <legend>Für diese Woche</legend>
       <div class="adm-grid">
         <div class="adm-field full">
-          <label class="adm-label" for="te-zusatz">Zusatz <span class="adm-opt">steht in Klammern, aus der Liste wählen oder selbst eintragen, z. B. Laudes, Vesper, bis 12:00 Uhr</span></label>
+          <label class="adm-label" for="te-zusatz">Zusatz <span class="adm-opt">steht in Klammern, aus der Liste wählen oder selbst eintragen, z. B. Laudes, Vesper</span></label>
           <input class="adm-input" type="text" id="te-zusatz" list="dl-te-zusatz"/>
         </div>
         <div class="adm-field">
-          <label class="adm-label" for="te-zel">Zelebrant <span class="adm-opt">z. B. P. Matthias</span></label>
+          <label class="adm-label" for="te-zel">Zelebrant <span class="adm-opt">z. B. P. Vorname</span></label>
           <input class="adm-input" type="text" id="te-zel" list="dl-te-zel"/>
         </div>
         <div class="adm-field">
           <label class="adm-label" for="te-ort">Ort</label>
           <input class="adm-input" type="text" id="te-ort" list="dl-te-ort"/>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-label" for="te-intention">Intention <span class="adm-opt">für wen die Messe gefeiert wird, freiwillig</span></label>
+          <input class="adm-input" type="text" id="te-intention" placeholder="z. B. + Vorname Nachname"/>
         </div>
         <div class="adm-field full">
           <label class="adm-label" for="te-musik">Musik <span class="adm-opt">z. B. Orgelmusik oder Komponist: »Werk«</span></label>
@@ -170,6 +148,11 @@
           <input class="adm-input" type="text" id="te-hinweis" placeholder="z. B. Keine Teilnahme für Außenstehende möglich!"/>
         </div>
         <div class="adm-field full">
+          <label class="adm-label" for="te-seite">Seite verlinken <span class="adm-opt">freiwillig</span></label>
+          <select class="adm-input" id="te-seite" aria-describedby="te-seite-hint"></select>
+          <span class="adm-hint" id="te-seite-hint">Im Kalender führt ein Klick auf den Termin zu dieser Seite, z. B. die Chorprobe zum Chor.</span>
+        </div>
+        <div class="adm-field full">
           <label class="adm-check"><input type="checkbox" id="te-off"/>Entfällt (steht nicht im Wochenkalender)</label>
         </div>
       </div>
@@ -177,6 +160,7 @@
   </form>
   <div class="adm-dlg-foot">
     <div class="adm-dlg-foot-l">
+      <button type="button" class="adm-act danger" id="te-delete" data-icon="trash" style="display:none">Löschen</button>
     </div>
     <div class="adm-dlg-foot-r">
       <button type="button" class="btn btn-quiet" data-close>Abbrechen</button>

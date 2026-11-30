@@ -44,7 +44,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / 'dist'
 VORLAGEN = ROOT / 'tools' / 'server'
 
-DATEIEN = ['index.html', 'favicon.ico', 'site.webmanifest', 'sw.js', 'offline.html', 'sitemap.xml']
+DATEIEN = ['index.html', '404.html', 'favicon.ico', 'site.webmanifest', 'sw.js', 'offline.html', 'sitemap.xml']
 ORDNER = ['pages', 'en', 'it', 'fr', 'es', 'css', 'js', 'assets', 'data']
 
 TEST_MESS_ID = 'G-VORSCHAU01'
@@ -52,7 +52,7 @@ TEST_MESS_ID = 'G-VORSCHAU01'
 # Inhalte, die auf dem Server gepflegt werden: kommen mit --update nicht ins Paket
 INHALTE = ('data/', 'assets/img/', 'assets/audio/', 'assets/video/', 'assets/pdf/', 'assets/programme/', 'admin/zugaenge.json', 'admin/mitteilungen.json', 'admin/protokoll.json')
 # Dateien, die erst beim ersten Speichern in der Verwaltung entstehen; bis dahin gilt das HTML
-ENTSTEHEN = ('data/aspersdorf-gottesdienste.json', 'data/texte.json', 'data/entdecken.json', 'data/fotos.json', 'data/heiligenkalender.json', 'data/woerterbuch.json', 'data/farben.json', 'data/galerie.json', 'data/navigation.json', 'data/news-videos.json', 'data/bilder-klein.json',
+ENTSTEHEN = ('data/zeiten-bilder.json', 'data/aspersdorf-gottesdienste.json', 'data/aspersdorf-termine.json', 'data/aspersdorf-wochenkalender.json', 'data/texte.json', 'data/entdecken.json', 'data/fotos.json', 'data/heiligenkalender.json', 'data/woerterbuch.json', 'data/farben.json', 'data/galerie.json', 'data/navigation.json', 'data/news-videos.json', 'data/bilder-klein.json',
              # alte Sammeldateien: nur noch als Rueckfall gelesen, bis sie in die geteilte Ablage uebernommen sind
              'data/news-fotos.json', 'data/predigten.json', 'data/hochamt-fotos.json')
 

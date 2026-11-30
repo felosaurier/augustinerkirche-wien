@@ -1,0 +1,404 @@
+{
+  "pfarrbriefe": [
+    {
+      "datum": "2021-04-01",
+      "nr": 316,
+      "titel": "Pfarrbrief Nr. 316 · April 2021",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2021-04-pfarrbrief-316.pdf"
+    },
+    {
+      "datum": "2021-03-01",
+      "nr": 315,
+      "titel": "Pfarrbrief Nr. 315 · März 2021",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2021-03-pfarrbrief-315.pdf"
+    },
+    {
+      "datum": "2021-02-01",
+      "nr": 314,
+      "titel": "Pfarrbrief Nr. 314 · Februar 2021",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2021-02-pfarrbrief-314.pdf"
+    },
+    {
+      "datum": "2021-01-01",
+      "nr": 313,
+      "titel": "Pfarrbrief Nr. 313 · Weihnachten 2020 & Jänner 2021",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2021-01-pfarrbrief-313.pdf"
+    },
+    {
+      "datum": "2020-12-01",
+      "nr": 312,
+      "titel": "Pfarrbrief Nr. 312 · Dezember 2020",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2020-12-pfarrbrief-312.pdf"
+    },
+    {
+      "datum": "2020-11-01",
+      "nr": 311,
+      "titel": "Pfarrbrief Nr. 311 · November 2020",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2020-11-pfarrbrief-311.pdf"
+    },
+    {
+      "datum": "2020-10-01",
+      "nr": 310,
+      "titel": "Pfarrbrief Nr. 310 · Oktober 2020",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2020-10-pfarrbrief-310.pdf"
+    },
+    {
+      "datum": "2020-09-01",
+      "nr": 309,
+      "titel": "Pfarrbrief Nr. 309 · September 2020",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2020-09-pfarrbrief-309.pdf"
+    },
+    {
+      "datum": "2020-07-01",
+      "nr": 308,
+      "titel": "Pfarrbrief Nr. 308 · Juli & August 2020",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2020-07-pfarrbrief-308.pdf"
+    },
+    {
+      "datum": "2020-06-01",
+      "nr": 307,
+      "titel": "Pfarrbrief Nr. 307 · Juni 2020",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2020-06-pfarrbrief-307.pdf"
+    },
+    {
+      "datum": "2020-05-01",
+      "nr": 306,
+      "titel": "Pfarrbrief Nr. 306 · Mai 2020",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2020-05-pfarrbrief-306.pdf"
+    },
+    {
+      "datum": "2020-04-01",
+      "nr": 305,
+      "titel": "Pfarrbrief Nr. 305 · April 2020",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2020-04-pfarrbrief-305.pdf"
+    },
+    {
+      "datum": "2020-03-01",
+      "nr": 304,
+      "titel": "Pfarrbrief Nr. 304 · März 2020",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2020-03-pfarrbrief-304.pdf"
+    },
+    {
+      "datum": "2020-02-01",
+      "nr": 303,
+      "titel": "Pfarrbrief Nr. 303 · Februar 2020",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2020-02-pfarrbrief-303.pdf"
+    },
+    {
+      "datum": "2020-01-01",
+      "nr": 302,
+      "titel": "Pfarrbrief Nr. 302 · Weihnachten 2019 & Jänner 2020",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2020-01-pfarrbrief-302.pdf"
+    },
+    {
+      "datum": "2019-12-01",
+      "nr": 301,
+      "titel": "Pfarrbrief Nr. 301 · Dezember 2019",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2019-12-pfarrbrief-301.pdf"
+    },
+    {
+      "datum": "2019-11-01",
+      "nr": 300,
+      "titel": "Pfarrbrief Nr. 300 · November 2019",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2019-11-pfarrbrief-300.pdf"
+    },
+    {
+      "datum": "2019-10-01",
+      "nr": 299,
+      "titel": "Pfarrbrief Nr. 299 · Oktober 2019",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2019-10-pfarrbrief-299.pdf"
+    },
+    {
+      "datum": "2019-09-01",
+      "nr": 298,
+      "titel": "Pfarrbrief Nr. 298 · September 2019",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2019-09-pfarrbrief-298.pdf"
+    },
+    {
+      "datum": "2019-07-01",
+      "nr": 297,
+      "titel": "Pfarrbrief Nr. 297 · Juli & August 2019",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2019-07-pfarrbrief-297.pdf"
+    },
+    {
+      "datum": "2019-06-01",
+      "nr": 296,
+      "titel": "Pfarrbrief Nr. 296 · Juni 2019",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2019-06-pfarrbrief-296.pdf"
+    },
+    {
+      "datum": "2019-05-01",
+      "nr": 295,
+      "titel": "Pfarrbrief Nr. 295 · Mai 2019",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2019-05-pfarrbrief-295.pdf"
+    },
+    {
+      "datum": "2019-04-01",
+      "nr": 294,
+      "titel": "Pfarrbrief Nr. 294 · April 2019",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2019-04-pfarrbrief-294.pdf"
+    },
+    {
+      "datum": "2019-03-01",
+      "nr": 293,
+      "titel": "Pfarrbrief Nr. 293 · März 2019",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2019-03-pfarrbrief-293.pdf"
+    },
+    {
+      "datum": "2019-02-01",
+      "nr": 292,
+      "titel": "Pfarrbrief Nr. 292 · Februar 2019",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2019-02-pfarrbrief-292.pdf"
+    },
+    {
+      "datum": "2019-01-01",
+      "nr": 291,
+      "titel": "Pfarrbrief Nr. 291 · Weihnachten 2018 & Jänner 2019",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2019-01-pfarrbrief-291.pdf"
+    },
+    {
+      "datum": "2018-12-01",
+      "nr": 290,
+      "titel": "Pfarrbrief Nr. 290 · Dezember 2018",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2018-12-pfarrbrief-290.pdf"
+    },
+    {
+      "datum": "2018-11-01",
+      "nr": 289,
+      "titel": "Pfarrbrief Nr. 289 · November 2018",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2018-11-pfarrbrief-289.pdf"
+    },
+    {
+      "datum": "2018-10-01",
+      "nr": 288,
+      "titel": "Pfarrbrief Nr. 288 · Oktober 2018",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2018-10-pfarrbrief-288.pdf"
+    },
+    {
+      "datum": "2018-09-01",
+      "nr": 287,
+      "titel": "Pfarrbrief Nr. 287 · September 2018",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2018-09-pfarrbrief-287.pdf"
+    },
+    {
+      "datum": "2018-07-01",
+      "nr": 286,
+      "titel": "Pfarrbrief Nr. 286 · Juli & August 2018",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2018-07-pfarrbrief-286.pdf"
+    },
+    {
+      "datum": "2018-06-01",
+      "nr": 285,
+      "titel": "Pfarrbrief Nr. 285 · Juni 2018",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2018-06-pfarrbrief-285.pdf"
+    },
+    {
+      "datum": "2018-05-01",
+      "nr": 284,
+      "titel": "Pfarrbrief Nr. 284 · Mai 2018",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2018-05-pfarrbrief-284.pdf"
+    },
+    {
+      "datum": "2018-04-01",
+      "nr": 283,
+      "titel": "Pfarrbrief Nr. 283 · April 2018",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2018-04-pfarrbrief-283.pdf"
+    },
+    {
+      "datum": "2018-03-01",
+      "nr": 282,
+      "titel": "Pfarrbrief Nr. 282 · März 2018",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2018-03-pfarrbrief-282.pdf"
+    },
+    {
+      "datum": "2018-02-01",
+      "nr": 281,
+      "titel": "Pfarrbrief Nr. 281 · Februar 2018",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2018-02-pfarrbrief-281.pdf"
+    },
+    {
+      "datum": "2018-01-01",
+      "nr": 280,
+      "titel": "Pfarrbrief Nr. 280 · Weihnachten 2017 & Jänner 2018",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2018-01-pfarrbrief-280.pdf"
+    },
+    {
+      "datum": "2017-12-01",
+      "nr": 279,
+      "titel": "Pfarrbrief Nr. 279 · Dezember 2017",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2017-12-pfarrbrief-279.pdf"
+    },
+    {
+      "datum": "2017-11-01",
+      "nr": 278,
+      "titel": "Pfarrbrief Nr. 278 · November 2017",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2017-11-pfarrbrief-278.pdf"
+    },
+    {
+      "datum": "2017-10-01",
+      "nr": 277,
+      "titel": "Pfarrbrief Nr. 277 · Oktober 2017",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2017-10-pfarrbrief-277.pdf"
+    },
+    {
+      "datum": "2017-09-01",
+      "nr": 276,
+      "titel": "Pfarrbrief Nr. 276 · September 2017",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2017-09-pfarrbrief-276.pdf"
+    },
+    {
+      "datum": "2017-07-01",
+      "nr": 275,
+      "titel": "Pfarrbrief Nr. 275 · Juli & August 2017",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2017-07-pfarrbrief-275.pdf"
+    },
+    {
+      "datum": "2017-06-01",
+      "nr": 274,
+      "titel": "Pfarrbrief Nr. 274 · Juni 2017",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2017-06-pfarrbrief-274.pdf"
+    },
+    {
+      "datum": "2017-05-01",
+      "nr": 273,
+      "titel": "Pfarrbrief Nr. 273 · Mai 2017",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2017-05-pfarrbrief-273.pdf"
+    },
+    {
+      "datum": "2017-04-01",
+      "nr": 272,
+      "titel": "Pfarrbrief Nr. 272 · April 2017",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2017-04-pfarrbrief-272.pdf"
+    },
+    {
+      "datum": "2017-03-01",
+      "nr": 271,
+      "titel": "Pfarrbrief Nr. 271 · März 2017",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2017-03-pfarrbrief-271.pdf"
+    },
+    {
+      "datum": "2017-02-01",
+      "nr": 270,
+      "titel": "Pfarrbrief Nr. 270 · Februar 2017",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2017-02-pfarrbrief-270.pdf"
+    },
+    {
+      "datum": "2017-01-01",
+      "nr": 269,
+      "titel": "Pfarrbrief Nr. 269 · Weihnachten 2016 & Jänner 2017",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2017-01-pfarrbrief-269.pdf"
+    },
+    {
+      "datum": "2016-12-01",
+      "nr": 268,
+      "titel": "Pfarrbrief Nr. 268 · Dezember 2016",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2016-12-pfarrbrief-268.pdf"
+    },
+    {
+      "datum": "2016-11-01",
+      "nr": 267,
+      "titel": "Pfarrbrief Nr. 267 · November 2016",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2016-11-pfarrbrief-267.pdf"
+    },
+    {
+      "datum": "2016-10-01",
+      "nr": 266,
+      "titel": "Pfarrbrief Nr. 266 · Oktober 2016",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2016-10-pfarrbrief-266.pdf"
+    },
+    {
+      "datum": "2016-09-01",
+      "nr": 265,
+      "titel": "Pfarrbrief Nr. 265 · September 2016",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2016-09-pfarrbrief-265.pdf"
+    },
+    {
+      "datum": "2016-07-01",
+      "nr": 264,
+      "titel": "Pfarrbrief Nr. 264 · Juli & August 2016",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2016-07-pfarrbrief-264.pdf"
+    },
+    {
+      "datum": "2016-06-01",
+      "nr": 263,
+      "titel": "Pfarrbrief Nr. 263 · Juni 2016",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2016-06-pfarrbrief-263.pdf"
+    },
+    {
+      "datum": "2016-05-01",
+      "nr": 262,
+      "titel": "Pfarrbrief Nr. 262 · Mai 2016",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2016-05-pfarrbrief-262.pdf"
+    },
+    {
+      "datum": "2016-04-01",
+      "nr": 261,
+      "titel": "Pfarrbrief Nr. 261 · April 2016",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2016-04-pfarrbrief-261.pdf"
+    },
+    {
+      "datum": "2016-03-01",
+      "nr": 260,
+      "titel": "Pfarrbrief Nr. 260 · März 2016",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2016-03-pfarrbrief-260.pdf"
+    },
+    {
+      "datum": "2016-02-01",
+      "nr": 259,
+      "titel": "Pfarrbrief Nr. 259 · Februar 2016",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2016-02-pfarrbrief-259.pdf"
+    },
+    {
+      "datum": "2016-01-01",
+      "nr": 258,
+      "titel": "Pfarrbrief Nr. 258 · Weihnachten 2015 & Jänner 2016",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2016-01-pfarrbrief-258.pdf"
+    },
+    {
+      "datum": "2015-12-01",
+      "nr": 257,
+      "titel": "Pfarrbrief Nr. 257 · Dezember 2015",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2015-12-pfarrbrief-257.pdf"
+    },
+    {
+      "datum": "2015-11-01",
+      "nr": 256,
+      "titel": "Pfarrbrief Nr. 256 · November 2015",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2015-11-pfarrbrief-256.pdf"
+    },
+    {
+      "datum": "2015-10-01",
+      "nr": 255,
+      "titel": "Pfarrbrief Nr. 255 · Oktober 2015",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2015-10-pfarrbrief-255.pdf"
+    },
+    {
+      "datum": "2015-09-01",
+      "nr": 254,
+      "titel": "Pfarrbrief Nr. 254 · September 2015",
+      "datei": "assets/pdf/aspersdorf/pfarrbrief/2015-09-pfarrbrief-254.pdf"
+    }
+  ],
+  "anstoss": [
+    {
+      "datum": "2022-02-01",
+      "titel": "ANSTOSS · Nr. 1 · 2022",
+      "datei": "assets/pdf/aspersdorf/anstoss/2022-02-anstoss.pdf"
+    },
+    {
+      "datum": "2021-11-01",
+      "titel": "ANSTOSS · Nr. 3 · 2021",
+      "datei": "assets/pdf/aspersdorf/anstoss/2021-11-anstoss.pdf"
+    },
+    {
+      "datum": "2021-09-01",
+      "titel": "ANSTOSS · Nr. 2 · 2021",
+      "datei": "assets/pdf/aspersdorf/anstoss/2021-09-anstoss.pdf"
+    },
+    {
+      "datum": "2021-05-01",
+      "titel": "ANSTOSS · Nr. 1 · 2021",
+      "datei": "assets/pdf/aspersdorf/anstoss/2021-05-anstoss.pdf"
+    }
+  ]
+}

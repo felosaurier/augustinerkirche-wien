@@ -47,7 +47,7 @@
   ];
   const groupName = new Map(GROUPS);
   /* Eigene Termine: Art -> Gruppe (alles andere ist eine Veranstaltung) */
-  const ART_GROUP = { hochamt: 'hochamt', gottesdienst: 'gottesdienst', konzert: 'konzert' };
+  const ART_GROUP = { hochamt: 'hochamt', gottesdienst: 'gottesdienst', konzert: 'konzert', 'ohne kategorie': 'ohne' };
   /* Welche Anlässe der Hochamt-Liste ein Hochamt im engeren Sinn sind; alles andere
      (Begräbnis, Trauung, Karfreitagsliturgie, Messe vom Abendmahl …) zählt als Gottesdienst */
   const HOCHAMT = /hochamt|pontifikal|requiem|festmesse|christmette|osternacht/i;
@@ -137,6 +137,8 @@
           text: t.text || '', link: HD.safeUrl(t.link || '', base), bis, src: 'termin',
           /* "woche": false = nur im Monatskalender, nicht im Wochenkalender */
           ...(t.woche === false ? { nurMonat: true } : {}),
+          /* "anschliessend" + "nach": ohne Uhrzeit, im Anschluss an den Termin um "nach" */
+          ...(!time && t.anschliessend && HD.isoTime(t.nach) ? { label: 'anschl.', sort: `${HD.isoTime(t.nach)}~` } : {}),
           d: { name: t.titel, ort: t.ort || '', art: group }
         };
       });
@@ -159,7 +161,7 @@
     const h = String(t.hinweis || '').replace(/,?\s*September bis Juni(, nicht in den Ferien)?/i, '').replace(/^[,\s]+|[,\s]+$/g, '');
     return PLACE.test(h) ? { ort: h, hinweis: '' } : { ort: '', hinweis: h };
   }
-  function fromWochenplan(data, existing) {
+  function fromWochenplan(data, existing, base = '') {
     const out = [];
     const plan = ((data && data.termine) || []).filter((t) => (t.liturgie || t.art) && t.name && t.tag in DAY_IDX && (HD.isoTime(t.zeit) || (t.anschliessend && HD.isoTime(t.nach))));
     if (!plan.length) return out;
@@ -180,6 +182,8 @@
       const date = isoOf(d);
       for (const t of plan) {
         if (DAY_IDX[t.tag] !== d.getDay() || !inSeason(t, d.getMonth() + 1)) continue;
+        /* genauer Zeitraum (datumVon bis datumBis, einschliesslich) */
+        if ((t.datumVon && date < t.datumVon) || (t.datumBis && date > t.datumBis)) continue;
         if (inFerien(date, t.tag)) continue;
         const time = HD.isoTime(t.zeit);
         if (time && !t.art && taken.has(`${date} ${time}`)) continue;
@@ -187,6 +191,8 @@
         const group = t.art === 'ohne' ? 'ohne' : t.art === 'veranstaltung' ? 'veranstaltung' : t.art === 'tagzeit' || /^tagzeitenliturgie/i.test(t.name) ? 'tagzeit' : /hochamt/i.test(t.name) ? 'hochamt' : 'gottesdienst';
         out.push({
           date, time, group, title: t.name, sub: note, weekly: true, src: 'plan',
+          /* "seite": Seite dieser Website, zu der ein Klick auf den Termin führt (z. B. Chorprobe → Chor) */
+          ...(t.seite && HD.safeUrl(t.seite, base) ? { link: HD.safeUrl(t.seite, base) } : {}),
           d: { name: t.name, art: group === 'ohne' ? 'veranstaltung' : group, ...planDetail(t) },
           ...(!time ? { label: 'anschl.', sort: `${HD.isoTime(t.nach)}~` } : {})
         });
@@ -200,7 +206,7 @@
      "entfaellt": steht nicht im Wochenkalender (in der Verwaltung durchgestrichen). */
   const ART_GROUP_WK = { hochamt: 'hochamt', gottesdienst: 'gottesdienst', tagzeit: 'tagzeit', runde: 'runde', veranstaltung: 'veranstaltung' };
   const slotOf = (it) => `${it.date} ${it.time || it.sort || ''}`;
-  function fromWochenkalender(data) {
+  function fromWochenkalender(data, base = '') {
     const items = [];
     const info = new Map();
     for (const day of (data && data.tage) || []) {
@@ -213,13 +219,17 @@
         if (!t || !t.name) continue;
         const time = HD.isoTime(t.zeit);
         const group = ART_GROUP_WK[t.art] || (/hochamt/i.test(t.name) ? 'hochamt' : 'veranstaltung');
-        const sub = [t.musik ? `♫ ${t.musik}` : '', t.zelebrant ? `Z: ${t.zelebrant}` : '', t.ort, t.hinweis]
+        const sub = [t.musik ? `♫ ${t.musik}` : '', t.zelebrant ? `Z: ${t.zelebrant}` : '', t.intention ? `${T('für')} ${String(t.intention).replace(/^für\s+/i, '')}` : '', t.ort, t.hinweis]
           .map((x) => String(x || '').trim()).filter(Boolean).join(' · ');
         items.push({
-          date, time, group, title: t.zusatz ? `${t.name} (${t.zusatz})` : t.name, sub, src: 'wk', hidden: !!t.entfaellt,
-          d: { name: t.name, zusatz: t.zusatz || '', zelebrant: t.zelebrant || '', musik: t.musik || '', ort: t.ort || '', hinweis: t.hinweis || '', art: group },
+          date, time, ...(time && HD.isoTime(t.ende) ? { ende: HD.isoTime(t.ende) } : {}),
+          group, title: t.zusatz ? `${t.name} (${t.zusatz})` : t.name, sub, src: 'wk', hidden: !!t.entfaellt,
+          d: { name: t.name, zusatz: t.zusatz || '', zelebrant: t.zelebrant || '', intention: t.intention || '', musik: t.musik || '', ort: t.ort || '', hinweis: t.hinweis || '', art: group, seite: t.seite || '' },
+          ...(t.seite && HD.safeUrl(t.seite, base) ? { link: HD.safeUrl(t.seite, base) } : {}),
           /* "zumSonntag": ein Termin am Samstag (Vorabend) gehört zum Sonntag danach, nicht zur alten Woche */
           ...(t.zumSonntag && HD.dateFromIso(date).getDay() === 6 ? { zumSonntag: true } : {}),
+          /* "extra": zusätzlicher Termin zur gleichen Uhrzeit, ersetzt nichts */
+          ...(t.extra ? { extra: true } : {}),
           ...(!time && t.anschliessend && HD.isoTime(t.nach) ? { label: 'anschl.', sort: `${HD.isoTime(t.nach)}~` } : {})
         });
       }
@@ -380,12 +390,12 @@
   const heiligeAuto = (iso, liste = heiligen) => (kirchenjahr(iso, !festStattSonntag(iso, liste)) ? [] : heiligeAm(iso, liste));
   /* Tagesbezeichnung und Heilige eines Tages: eigene aus dem Wochenkalender, sonst aus dem
      Kirchenjahr bzw. dem Heiligenkalender */
-  function infoAm(iso) {
-    const inf = dayInfo.get(iso) || { tag: '', heilige: [], ohne: false };
+  function infoAm(iso, liste = heiligen, eigene = true) {
+    const inf = (eigene && dayInfo.get(iso)) || { tag: '', heilige: [], ohne: false };
     /* Tage mit eigenem Namen im Kirchenjahr (Heiliger Abend, Aschermittwoch, Karwoche, Osteroktav,
        Himmelfahrt, Pfingsten, Fronleichnam …): das Fest allein, ohne automatische Heilige */
-    const heilige = inf.heilige.length || inf.ohne ? inf.heilige : heiligeAuto(iso);
-    const tag = inf.tag || tagAm(iso);
+    const heilige = inf.heilige.length || inf.ohne ? inf.heilige : heiligeAuto(iso, liste);
+    const tag = inf.tag || tagAm(iso, liste);
     return tag || heilige.length ? { tag, heilige } : null;
   }
   async function ladeHeilige(base) {
@@ -403,14 +413,19 @@
       ladeHeilige(base)
     ]);
     const items = [...fromHochaemter(ha, base), ...fromRunden(rd, base), ...fromTermine(tm, base)];
-    items.push(...fromWochenplan(gd, items));
+    items.push(...fromWochenplan(gd, items, base));
     applyAusfaelle(items, gd);
     /* Wochenkalender: ersetzt den Termin des Kalenders am gleichen Platz und behält dessen Link */
-    const wochen = fromWochenkalender(wk);
+    const wochen = fromWochenkalender(wk, base);
     for (const w of wochen.items) {
+      if (w.extra) continue;
       const i = items.findIndex((it) => slotOf(it) === slotOf(w));
       if (i >= 0) {
         w.href = items[i].href || '';
+        if (!w.ende && items[i].ende && w.time === items[i].time) w.ende = items[i].ende;
+        /* Beschreibung und Link der Veranstaltung bleiben erhalten */
+        if (!w.text && items[i].text) w.text = items[i].text;
+        if (!w.link && items[i].link) w.link = items[i].link;
         w.from = items[i].src;
         w.cancelled = items[i].cancelled;
         w.why = items[i].why;
@@ -464,10 +479,11 @@
     });
   }
   function itemHTML(it, past, base = '', ends = '') {
-    const time = (it.label && T(it.label)) || (it.time ? `${it.time}${it.ende ? `–${it.ende}` : ''}` : '');
+    const time = (it.label && T(it.label)) || (it.time ? `${it.time}${it.ende ? ` – ${it.ende}` : ''}` : '');
     const head = `<span class="cal-time${time ? '' : ' empty'}">${esc(time) || '&nbsp;'}</span>` +
       '<span class="cal-main">' +
         `<span class="cal-title">${esc(titel(it.title))}</span>` +
+        (it.text ? `<span class="cal-desc">${esc(String(it.text).replace(/\s+/g, ' ').trim())}</span>` : '') +
         (it.cancelled ? `<span class="cal-flag">${T('Entfällt')}${it.why ? `: ${esc(it.why)}` : ''}</span>` : '') +
         (it.sub ? `<span class="cal-sub">${subText(it.sub).map((x) => `<span class="cal-sub-l">${esc(x)}</span>`).join('')}</span>` : '') +
       '</span>' +
@@ -488,20 +504,22 @@
   }
   /* Ein Tag mit seinen Terminen; empty: Text, wenn es keine gibt (Wochenueberblick).
      Heute sind die Termine, deren Zeit vorbei ist, schon verblasst wie vergangene Tage */
-  function dayHTML(iso, its, today, { base = '', empty = '', extraClass = '', id = `tag-${iso}` } = {}) {
+  function dayHTML(iso, its, today, { base = '', empty = '', extraClass = '', id = `tag-${iso}`, heiligen: liste } = {}) {
     const dt = HD.dateFromIso(iso);
     const past = iso < today;
     const now = nowHM(new Date());
-    const inf = infoAm(iso);
+    const inf = liste ? infoAm(iso, liste, false) : infoAm(iso);
     const infoHTML = inf ? `<p class="cal-liturgy">${[inf.tag && T.tag(inf.tag), ...inf.heilige.map((h) => T(h))].filter(Boolean).map(HD.formatText).join(' · ')}</p>` : '';
     return `<section class="cal-day${past ? ' past' : ''}${iso === today ? ' today' : ''}${extraClass ? ` ${extraClass}` : ''}" id="${id}" data-date="${iso}" aria-labelledby="h-${id}">` +
       `<h3 class="cal-date" id="h-${id}"><span class="cal-d">${dt.getDate()}</span>` +
       `<span class="cal-wd">${WEEKDAYS[dt.getDay()]}${iso === today ? `<span class="cal-heute"><span class="visually-hidden">, </span>${T('heute')}</span>` : ''}<span class="cal-mo">${MONTHS[dt.getMonth()]}</span></span></h3>` +
       '<div class="cal-body">' + infoHTML +
-      (its.length ? `<ul class="cal-items">${its.map((it) => {
+      (its.length ? `<ul class="cal-items">${its.map((it, k) => {
         const ends = endsAt(it, its);
-        return itemHTML(it, isPast(iso, ends, today, now), base, ends);
-      }).join('')}</ul>` : `<p class="cal-none">${esc(empty)}</p>`) +
+        /* mehrere Termine "anschl." an denselben Termin: nur beim ersten steht "anschl." */
+        const folge = k > 0 && it.label && !it.time && its[k - 1].label === it.label && its[k - 1].sort === it.sort;
+        return itemHTML(folge ? { ...it, label: '' } : it, isPast(iso, ends, today, now), base, ends);
+      }).join('')}</ul>` : (empty ? `<p class="cal-none">${esc(empty)}</p>` : '')) +
       '</div></section>';
   }
   /* Solange die Seite offen ist: jede Minute (und beim Zurückkehren in den Tab) die Termine von heute
@@ -525,5 +543,5 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
   }
 
-  w.KalenderDaten = { GROUPS, groupName, isMass, isoOf, shortDate, load, refresh, slotOf, itemHTML, dayHTML, subText, watchPast, heiligeAm, infoAm, ladeHeilige, kirchenjahr, tagAm, lesejahr, advent1, heiligeAuto };
+  w.KalenderDaten = { GROUPS, groupName, isMass, isoOf, shortDate, load, refresh, fromTermine, slotOf, itemHTML, dayHTML, subText, watchPast, heiligeAm, infoAm, ladeHeilige, kirchenjahr, tagAm, lesejahr, advent1, heiligeAuto };
 })(window);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com/gtag/; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"/>
-<meta name="color-scheme" content="light"/>
+<meta name="color-scheme" content="light dark"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <link rel="icon" href="../favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png"/>
@@ -55,7 +55,8 @@
           <a href="aspersdorf.html#p-leitung">Leitung</a>
           <a href="aspersdorf.html#p-kirche">Pfarrkirche St. Georg</a>
           <a href="aspersdorf.html#p-gottesdienste">Gottesdienste</a>
-          <a href="aspersdorf.html#p-wochenkalender">Wochenkalender</a>
+          <a href="aspersdorf-kalender.html#monat">Monatskalender</a>
+          <a href="aspersdorf-kalender.html">Wochenkalender</a>
           <a href="aspersdorf.html#p-monatsblatt">Monatsblatt</a>
         </div>
       </div>
@@ -89,38 +90,6 @@
       </div>
     </div>
 
-    <div class="nav-item" id="ni-aug">
-      <button type="button" class="nav-btn" data-href="augustiner.html" aria-expanded="false" aria-controls="ni-aug-menu">
-        Augustiner
-        <svg viewBox="0 0 10 6" fill="none" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4"/></svg>
-      </button>
-      <div class="mega" id="ni-aug-menu">
-        <div class="mega-group">
-          <span class="mega-group-label">Augustiner-Vikariat Wien</span>
-          <a href="augustiner.html#p-wien">Augustiner in Wien</a>
-          <a href="augustiner.html#p-berufung">Augustiner werden</a>
-        </div>
-        <div class="mega-group">
-          <span class="mega-group-label">Augustinerorden</span>
-          <a href="augustiner.html#p-orden">Geschichte des Ordens</a>
-          <a href="augustiner.html#p-spiritualitaet">Spiritualität</a>
-          <a href="augustiner.html#p-ordensheilige">Ordensheilige</a>
-          <a href="augustiner.html#p-bedeutende">Bedeutende Augustiner</a>
-          <a href="augustiner.html#p-leo">Papst Leo XIV.</a>
-        </div>
-        <div class="mega-group">
-          <span class="mega-group-label">Hl. Augustinus</span>
-          <a href="augustiner.html#p-augustinus">Leben &amp; Zeittafel</a>
-          <a href="augustiner.html#p-regel">Augustinusregel</a>
-        </div>
-        <div class="mega-group">
-          <span class="mega-group-label">Pfarren von Augustinern betreut</span>
-          <a href="augustinerkirche.html">Augustinerkirche Wien</a>
-          <a href="aspersdorf.html">Pfarre St. Georg, Aspersdorf</a>
-        </div>
-      </div>
-    </div>
-
   </div>
 
   <div class="nav-right">
@@ -147,7 +116,7 @@
     <p class="hero-sub">Entdecken Sie eine lebendige Pfarrgemeinde, in der Glaube und Gemeinschaft ihren Platz haben, Traditionen gepflegt werden und Menschen miteinander Kirche gestalten.</p>
     <div class="hero-actions">
       <a class="btn btn-gold" href="#p-gottesdienste">Gottesdienste</a>
-      <a class="btn btn-outline-w" href="#p-kirche">Pfarrkirche St. Georg</a>
+      <a class="btn btn-outline-w" href="aspersdorf-kalender.html">Wochenkalender</a>
     </div>
   </div>
 </section>
@@ -172,7 +141,8 @@
         <button type="button" class="sidebar-item active" data-pane="p-leitung">Leitung</button>
         <button type="button" class="sidebar-item" data-pane="p-kirche">Pfarrkirche St. Georg</button>
         <button type="button" class="sidebar-item" data-pane="p-gottesdienste">Gottesdienste</button>
-        <button type="button" class="sidebar-item" data-pane="p-wochenkalender">Wochenkalender</button>
+        <a class="sidebar-item" href="aspersdorf-kalender.html#monat">Monatskalender</a>
+        <a class="sidebar-item" href="aspersdorf-kalender.html">Wochenkalender</a>
         <button type="button" class="sidebar-item" data-pane="p-monatsblatt">Monatsblatt</button>
         <div class="sidebar-divider"></div>
         <span class="sidebar-group-label">Sakramente &amp; Pfarrleben</span>
@@ -297,6 +267,7 @@
         </div>
 
         <div class="tab-pane" id="p-gottesdienste">
+          <div class="s-label">Ganzjährig</div>
           <h2 class="s-title">Gottesdienste</h2>
           <div style="max-width:680px">
             <!-- Regelmaessige Gottesdienste: data/aspersdorf-gottesdienste.json (Verwaltung → Aspersdorf: Gottesdienste & Termine); ohne Datei gilt diese Tabelle -->
@@ -306,30 +277,7 @@
               <tr class="gd-same"><td class="gd-day"></td><td class="gd-time">18:00</td><td><div class="gd-name">Heilige Messe</div><div class="gd-note">monatlich, außer Juli/August — abwechselnd in Wieselsfeld</div></td></tr>
               <tr><td class="gd-day">Samstag</td><td class="gd-time">18:00</td><td><div class="gd-name">Vorabendmesse</div><div class="gd-note">in der Regel 1. und 3. Samstag im Monat, anstelle der Sonntagsmesse</div></td></tr>
             </table>
-            <div class="gd-links"><a class="btn btn-dark" href="#p-wochenkalender">Zum Wochenkalender</a><a class="btn btn-outline" href="#p-monatsblatt">Zum Monatsblatt</a></div>
-          </div>
-
-        </div>
-
-        <div class="tab-pane" id="p-wochenkalender">
-          <h2 class="s-title">Wochenkalender</h2>
-          <!-- Kalender: Woche (Sonntag bis Sonntag) und Monat, aus denselben Angaben (js/seiten/aspersdorf-kalender.js) -->
-          <div class="asp-kal" id="asp-kal" data-base="../" hidden>
-            <div class="asp-kal-top">
-              <span></span>
-              <div class="cal-views" role="group" aria-label="Ansicht">
-                <button type="button" class="cal-view" data-view="woche" aria-current="true">Woche</button>
-                <button type="button" class="cal-view" data-view="monat">Monat</button>
-              </div>
-            </div>
-            <div class="wk-head">
-              <button type="button" class="cal-nav" data-k="prev" aria-label="Vorige Woche"><svg viewBox="0 0 10 16" aria-hidden="true" focusable="false"><path d="M8 1L2 8l6 7"/></svg></button>
-              <div class="wk-pick"><p class="wk-range" aria-live="polite">Kalender</p></div>
-              <button type="button" class="cal-nav" data-k="next" aria-label="Nächste Woche"><svg viewBox="0 0 10 16" aria-hidden="true" focusable="false"><path d="M2 1l6 7-6 7"/></svg></button>
-            </div>
-            <button type="button" class="cal-today" data-k="heute" hidden>Zur aktuellen Woche</button>
-            <p class="wk-count" role="status"></p>
-            <div class="wk-list"><p class="cal-empty">Die Termine werden geladen …</p></div>
+            <div class="gd-links"><a class="btn btn-dark" href="aspersdorf-kalender.html">Zum Wochenkalender</a><a class="btn btn-outline" href="#p-monatsblatt">Zum Monatsblatt</a></div>
           </div>
 
         </div>
@@ -337,6 +285,7 @@
         <div class="tab-pane" id="p-monatsblatt">
           <h2 class="s-title">Monatsblatt</h2>
           <div class="asp-wochen" data-inhalt="asp-wochen" hidden></div>
+          <div class="asp-wochen" data-inhalt="asp-archiv" hidden></div>
 
           <div data-text="asp-anstoss" data-text-titel="ANSTOSS – Magazin des Pfarrverbandes">
             <div class="card" style="max-width:520px;margin-top:1.5rem">
@@ -370,6 +319,15 @@
               <p class="bio-p">Das Wasser ist das älteste und sichtbarste Zeichen der Taufe: Der Täufling wird mit Wasser übergossen oder untergetaucht, „im Namen des Vaters und des Sohnes und des Heiligen Geistes“. Damit gehört er oder sie zu Christus und zur weltweiten Gemeinschaft der Kirche.</p>
               <p class="bio-p">Getauft werden können Kinder ebenso wie Jugendliche und Erwachsene. Bei Kindern versprechen Eltern und Paten, den Glauben weiterzugeben und das Kind auf seinem Weg zu begleiten.</p>
               <div class="sakr-facts"><div class="sakr-facts-title">Gut zu wissen</div><ul><li>Eltern und mindestens eine Patin oder ein Pate, in der Regel katholisch und gefirmt, begleiten die Taufe.</li><li>Ein Vorgespräch klärt Ablauf, Lieder und Lesungen.</li><li>Den Termin stimmen Sie mit dem Pfarramt ab.</li></ul></div>
+              <div class="kontakt-card">
+                <div class="kontakt-title">Termin vereinbaren</div>
+                <p class="kontakt-text">Wenden Sie sich an das Pfarramt.</p>
+                <div class="kontakt-rows">
+                  <div class="kontakt-row"><span class="kontakt-label">E-Mail</span><span class="kontakt-val"><a class="mail" data-mail="ta.frodsrepsa|errafp" data-subject="Taufe">pfarre(at)aspersdorf(dot)at</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Telefon</span><span class="kontakt-val"><a href="tel:+43295230198">+43 (0)2952 301 98</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Pfarramt</span><span class="kontakt-val kontakt-hours">Hauptstraße 2, 2020 Aspersdorf</span></div>
+                </div>
+              </div>
             </div>
           </div>
           <div class="sakr-sec" id="as-eucharistie">
@@ -378,6 +336,15 @@
             <div data-text="asp-sakr-eucharistie" data-text-titel="Sakramente: Eucharistie">
               <p class="bio-p">Katholische Christen glauben, dass Jesus Christus in Brot und Wein gegenwärtig ist. In jeder Heiligen Messe wird an sein letztes Abendmahl erinnert; die Gemeinde empfängt die Kommunion als Zeichen der Verbundenheit mit Christus und untereinander.</p>
               <p class="bio-p">Die Erstkommunion ist der erste bewusste Empfang für Kinder und wird in der Volksschulzeit vorbereitet.</p>
+              <div class="kontakt-card">
+                <div class="kontakt-title">Fragen zur Erstkommunion</div>
+                <p class="kontakt-text">Das Pfarramt gibt Auskunft zu Vorbereitung und Anmeldung.</p>
+                <div class="kontakt-rows">
+                  <div class="kontakt-row"><span class="kontakt-label">E-Mail</span><span class="kontakt-val"><a class="mail" data-mail="ta.frodsrepsa|errafp" data-subject="Eucharistie">pfarre(at)aspersdorf(dot)at</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Telefon</span><span class="kontakt-val"><a href="tel:+43295230198">+43 (0)2952 301 98</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Pfarramt</span><span class="kontakt-val kontakt-hours">Hauptstraße 2, 2020 Aspersdorf</span></div>
+                </div>
+              </div>
             </div>
           </div>
           <div class="sakr-sec" id="as-firmung">
@@ -386,6 +353,15 @@
             <div data-text="asp-sakr-firmung" data-text-titel="Sakramente: Firmung">
               <p class="bio-p">Das Wort „Firmung“ kommt vom lateinischen <em>confirmatio</em>, „Bestärkung“. Durch Handauflegung und Salbung mit Chrisam, dem geweihten Öl, wird die Gabe des Heiligen Geistes zugesprochen. Wer gefirmt wird, sagt selbst Ja zum Glauben, das bei der Taufe stellvertretend gesprochen wurde.</p>
               <p class="bio-p">Gespendet wird die Firmung vom Bischof oder von einem beauftragten Priester. Zur Vorbereitung gehören in der Regel Gespräche, Treffen in der Gruppe und ein Firmpate, der den Weg begleitet.</p>
+              <div class="kontakt-card">
+                <div class="kontakt-title">Auskunft zur Firmung</div>
+                <p class="kontakt-text">Das Pfarramt informiert über Vorbereitung und Termine.</p>
+                <div class="kontakt-rows">
+                  <div class="kontakt-row"><span class="kontakt-label">E-Mail</span><span class="kontakt-val"><a class="mail" data-mail="ta.frodsrepsa|errafp" data-subject="Firmung">pfarre(at)aspersdorf(dot)at</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Telefon</span><span class="kontakt-val"><a href="tel:+43295230198">+43 (0)2952 301 98</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Pfarramt</span><span class="kontakt-val kontakt-hours">Hauptstraße 2, 2020 Aspersdorf</span></div>
+                </div>
+              </div>
             </div>
           </div>
           <div class="sakr-sec" id="as-busse">
@@ -394,6 +370,15 @@
             <div data-text="asp-sakr-busse" data-text-titel="Sakramente: Buße">
               <p class="bio-p">Zum Sakrament der Buße, oft Beichte genannt, gehören Reue, das Bekenntnis der Schuld, die Lossprechung durch den Priester und eine Buße als Zeichen des Neuanfangs. Es geht nicht um Bestrafung, sondern um Versöhnung mit Gott, mit den Mitmenschen und mit sich selbst.</p>
               <p class="bio-p">Der Priester unterliegt dem Beichtgeheimnis, das ohne Ausnahme gilt. Ein Gespräch lässt sich jederzeit vereinbaren.</p>
+              <div class="kontakt-card">
+                <div class="kontakt-title">Beichtgespräch vereinbaren</div>
+                <p class="kontakt-text">Nach persönlicher Vereinbarung über das Pfarramt.</p>
+                <div class="kontakt-rows">
+                  <div class="kontakt-row"><span class="kontakt-label">E-Mail</span><span class="kontakt-val"><a class="mail" data-mail="ta.frodsrepsa|errafp" data-subject="Buße">pfarre(at)aspersdorf(dot)at</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Telefon</span><span class="kontakt-val"><a href="tel:+43295230198">+43 (0)2952 301 98</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Pfarramt</span><span class="kontakt-val kontakt-hours">Hauptstraße 2, 2020 Aspersdorf</span></div>
+                </div>
+              </div>
             </div>
           </div>
           <div class="sakr-sec" id="as-trauung">
@@ -403,6 +388,15 @@
               <p class="bio-p">Im katholischen Verständnis spenden sich die Brautleute das Sakrament der Ehe gegenseitig. Der Priester begleitet die Feier als Zeuge der Kirche und segnet den Bund. Die Ehe steht für Treue, gegenseitige Hingabe und ein gemeinsames Leben unter dem Segen Gottes.</p>
               <p class="bio-p">Die Trauung findet in der Pfarrkirche St. Georg statt.</p>
               <div class="sakr-facts"><div class="sakr-facts-title">Gut zu wissen</div><ul><li>Frühzeitig Kontakt mit dem Pfarramt aufnehmen.</li><li>Ein Traugespräch bereitet auf die Feier vor.</li><li>Welche Unterlagen benötigt werden, etwa ein Taufschein, klärt das Pfarramt.</li></ul></div>
+              <div class="kontakt-card">
+                <div class="kontakt-title">Anfrage</div>
+                <p class="kontakt-text">Verfügbarkeit und Ablauf der Trauung in der Pfarrkirche St. Georg.</p>
+                <div class="kontakt-rows">
+                  <div class="kontakt-row"><span class="kontakt-label">E-Mail</span><span class="kontakt-val"><a class="mail" data-mail="ta.frodsrepsa|errafp" data-subject="Trauung">pfarre(at)aspersdorf(dot)at</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Telefon</span><span class="kontakt-val"><a href="tel:+43295230198">+43 (0)2952 301 98</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Pfarramt</span><span class="kontakt-val kontakt-hours">Hauptstraße 2, 2020 Aspersdorf</span></div>
+                </div>
+              </div>
             </div>
           </div>
           <div class="sakr-sec" id="as-weihe">
@@ -411,6 +405,15 @@
             <div data-text="asp-sakr-weihe" data-text-titel="Sakramente: Weihe">
               <p class="bio-p">Die Weihe gibt es in drei Stufen: Diakon, Priester und Bischof. Der Bischof spendet sie durch Handauflegung und Weihegebet. Die Geweihten stehen im Dienst an Wort, Sakrament und Nächstenliebe.</p>
               <p class="bio-p">Im Augustinerorden leben die Brüder in Gemeinschaft nach der Regel des heiligen Augustinus: gemeinsames Gebet, gemeinsames Leben und gemeinsame Sendung. Wer sich für diesen Weg interessiert, ist eingeladen, das Gespräch zu suchen.</p>
+              <div class="kontakt-card">
+                <div class="kontakt-title">Auskunft</div>
+                <p class="kontakt-text">Erste Auskunft im Pfarramt; zum Weg in den Augustinerorden erteilt das Vikariat Wien Auskunft.</p>
+                <div class="kontakt-rows">
+                  <div class="kontakt-row"><span class="kontakt-label">E-Mail</span><span class="kontakt-val"><a class="mail" data-mail="ta.frodsrepsa|errafp" data-subject="Weihe">pfarre(at)aspersdorf(dot)at</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Telefon</span><span class="kontakt-val"><a href="tel:+43295230198">+43 (0)2952 301 98</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Pfarramt</span><span class="kontakt-val kontakt-hours">Hauptstraße 2, 2020 Aspersdorf</span></div>
+                </div>
+              </div>
             </div>
           </div>
           <div class="sakr-sec" id="as-krankensalbung">
@@ -419,6 +422,15 @@
             <div data-text="asp-sakr-krankensalbung" data-text-titel="Sakramente: Krankensalbung">
               <p class="bio-p">Früher „Letzte Ölung“ genannt, ist die Krankensalbung heute nicht mehr allein für Sterbende gedacht. Sie ist für Menschen bei ernster Krankheit, vor einer Operation und im hohen Alter. Der Priester legt die Hände auf, salbt Stirn und Hände mit geweihtem Öl und betet um Stärkung, Trost und, wenn Gott es will, Heilung.</p>
               <p class="bio-p">Das Sakrament kann bei erneuter Krankheit wiederholt werden. Auch Angehörige sind eingeladen, dabei zu sein.</p>
+              <div class="kontakt-card">
+                <div class="kontakt-title">Krankensalbung anfordern</div>
+                <p class="kontakt-text">Jederzeit telefonisch über das Pfarramt, auch außerhalb der regulären Öffnungszeiten.</p>
+                <div class="kontakt-rows">
+                  <div class="kontakt-row"><span class="kontakt-label">E-Mail</span><span class="kontakt-val"><a class="mail" data-mail="ta.frodsrepsa|errafp" data-subject="Krankensalbung">pfarre(at)aspersdorf(dot)at</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Telefon</span><span class="kontakt-val"><a href="tel:+43295230198">+43 (0)2952 301 98</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Pfarramt</span><span class="kontakt-val kontakt-hours">Hauptstraße 2, 2020 Aspersdorf</span></div>
+                </div>
+              </div>
             </div>
           </div>
           <div class="sakr-sec" id="as-sterbefall">
@@ -427,15 +439,15 @@
             <div data-text="asp-sakr-sterbefall" data-text-titel="Sakramente: Sterbefall">
               <p class="bio-p">Sterbende können das Gebet der Kirche, den Segen, die Krankensalbung und die Kommunion als Wegzehrung empfangen. Wichtiger noch als jedes Zeichen ist, dass Menschen in dieser Zeit nicht allein bleiben.</p>
               <p class="bio-p">Nach dem Tod begleitet die Pfarre die Angehörigen in ihrer Trauer und feiert mit ihnen das Requiem.</p>
-            </div>
-          </div>
-          <div class="kontakt-card">
-            <div class="kontakt-title">Termine und Vorbereitung</div>
-            <p class="kontakt-text">Für Termine und Vorbereitung wenden Sie sich an das Pfarramt Aspersdorf.</p>
-            <div class="kontakt-rows">
-              <div class="kontakt-row"><span class="kontakt-label">E-Mail</span><span class="kontakt-val"><a class="mail" data-mail="ta.frodsrepsa|errafp" data-subject="Sakramente">pfarre(at)aspersdorf(dot)at</a></span></div>
-              <div class="kontakt-row"><span class="kontakt-label">Telefon</span><span class="kontakt-val"><a href="tel:+43295230198">+43 (0)2952 301 98</a></span></div>
-              <div class="kontakt-row"><span class="kontakt-label">Pfarramt</span><span class="kontakt-val kontakt-hours">Hauptstraße 2, 2020 Aspersdorf</span></div>
+              <div class="kontakt-card">
+                <div class="kontakt-title">Begleitung und Requiem</div>
+                <p class="kontakt-text">Wenden Sie sich an das Pfarramt.</p>
+                <div class="kontakt-rows">
+                  <div class="kontakt-row"><span class="kontakt-label">E-Mail</span><span class="kontakt-val"><a class="mail" data-mail="ta.frodsrepsa|errafp" data-subject="Sterbefall">pfarre(at)aspersdorf(dot)at</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Telefon</span><span class="kontakt-val"><a href="tel:+43295230198">+43 (0)2952 301 98</a></span></div>
+                  <div class="kontakt-row"><span class="kontakt-label">Pfarramt</span><span class="kontakt-val kontakt-hours">Hauptstraße 2, 2020 Aspersdorf</span></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -521,11 +533,10 @@
   </div>
 </section>
 
-<section class="contact-strip" aria-label="Kontakt Aspersdorf">
+<section class="contact-strip cs-3" aria-label="Kontakt Aspersdorf">
   <div><div class="cs-label">Adresse</div><div class="cs-val">Hauptstraße 2<br>2020 Aspersdorf<br><span style="font-size:0.82rem;color:var(--text-light)">Niederösterreich</span></div></div>
   <div><div class="cs-label">Telefon</div><div class="cs-val"><a href="tel:+43295230198">+43 (0)2952 301 98</a></div></div>
   <div><div class="cs-label">E-Mail</div><div class="cs-val"><a class="mail" data-mail="ta.frodsrepsa|errafp">pfarre(at)aspersdorf(dot)at</a></div></div>
-  <div><div class="cs-label">Vikariat</div><div class="cs-val" style="font-size:0.9rem">Erzdiözese Wien<br>Dekanat Hollabrunn</div></div>
 </section>
 
 </main>
@@ -541,9 +552,8 @@
 <script src="../js/gemeinsam/statistik.js"></script>
 <script src="../js/gemeinsam/hochaemter-data.js"></script>
 <script src="../js/gemeinsam/inhalte.js"></script>
-<script src="../js/gemeinsam/kalender-daten.js?v=20261125"></script>
-<script src="../js/gemeinsam/aspersdorf-daten.js?v=20261125"></script>
-<script src="../js/seiten/aspersdorf-kalender.js?v=20261125"></script>
+<script src="../js/gemeinsam/kalender-daten.js?v=20261127"></script>
+<script src="../js/gemeinsam/aspersdorf-daten.js?v=20261127"></script>
 <script src="../js/seiten/news.js"></script>
 <script src="../js/gemeinsam/lightbox.js"></script>
 </body>

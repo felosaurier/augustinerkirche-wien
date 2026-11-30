@@ -17,13 +17,29 @@
   'use strict';
 
   const html = d.documentElement;
-  /* Hell oder dunkel, vom Knopf in der Titelzeile gewaehlt (ohne Wahl folgt die Seite dem Geraet) */
-  try {
-    const modus = w.localStorage.getItem('aug-modus');
-    if (modus === 'dark' || modus === 'light') html.dataset.theme = modus;
-  } catch { /* ohne Speicher gilt die Einstellung des Geraets */ }
   const script = d.currentScript;
   const ROOT = script ? new URL('../..', script.src).href : '/';
+
+  /* Erster Besuch der deutschen Startseite: gleich in der Sprache des Geraets. Die erste Sprache aus der Liste des
+     Geraets, die es hier gibt, entscheidet (Deutsch vor Spanisch: bleibt deutsch); keine davon: Englisch.
+     Nicht, sobald jemand selbst eine Sprache gewaehlt hat (Flagge, gemerkt von js/gemeinsam/main.js initSprachen
+     unter "aug-sprache"), nie fuer Suchmaschinen, nur beim Ankommen von aussen (wer innerhalb der Website zur
+     deutschen Startseite geht, bleibt dort) und nur die Startseite: Links auf Unterseiten bleiben, wie sie sind.
+     Laeuft im <head>, bevor etwas gezeichnet ist; replace, damit "Zurueck" nicht wieder hierher fuehrt. */
+  if (html.lang === 'de' && html.dataset.thema === 'startseite') {
+    try {
+      const vonHier = !!d.referrer && d.referrer.startsWith(w.location.origin);
+      if (!vonHier && !w.localStorage.getItem('aug-sprache') && !/bot|crawl|spider|slurp|lighthouse|facebookexternalhit|preview/i.test(navigator.userAgent)) {
+        const geraet = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+        const ziel = geraet.map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => ['de', 'en', 'it', 'fr', 'es'].includes(l)) || 'en';
+        if (ziel !== 'de') {
+          html.style.visibility = 'hidden';
+          w.location.replace(`${ROOT}${ziel}/index.html${w.location.hash}`);
+          return;
+        }
+      }
+    } catch { /* ohne Speicher: die deutsche Startseite bleibt */ }
+  }
   const KEY = 'aug-themen';
   const THEMEN = ['startseite', 'augustinerkirche', 'kirchenmusik', 'augustiner', 'aspersdorf'];
   const LOGOS = ['gold', 'gold-dunkel', 'hellgold', 'weiss', 'schwarz', 'marine', 'bordeaux', 'tannengruen', 'gruen'];
@@ -253,10 +269,10 @@
   if (html.dataset.thema === 'keins') return;
 
   /* Farben der Website: zuerst der zuletzt gesehene Stand, dann die Datei. Beim Wechsel
-     zwischen hell und dunkel (Knopf oder Geraet) neu setzen. */
+     zwischen hell und dunkel (Einstellung des Geraets) neu setzen. */
   let farben = {};
   const dunkelMQ = w.matchMedia ? w.matchMedia('(prefers-color-scheme: dark)') : null;
-  const istDunkel = () => html.dataset.theme === 'dark' || (html.dataset.theme !== 'light' && !!dunkelMQ && dunkelMQ.matches);
+  const istDunkel = () => !!dunkelMQ && dunkelMQ.matches;
   function farbenSetzen() {
     const dunkel = istDunkel();
     for (const f of FARBEN) {
@@ -271,7 +287,6 @@
     farben = farbenClean(JSON.parse(w.localStorage.getItem('aug-farben') || 'null'));
     if (Object.keys(farben).length) farbenSetzen();
   } catch { /* kein Speicher: dann erst mit der Datei */ }
-  if ('MutationObserver' in w) new MutationObserver(farbenSetzen).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
   if (dunkelMQ && dunkelMQ.addEventListener) dunkelMQ.addEventListener('change', farbenSetzen);
   fetch(`${ROOT}data/farben.json`, { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : null))

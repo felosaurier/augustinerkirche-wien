@@ -32,6 +32,9 @@
   const cur = (f) => eigen[f.key] || null;
   const bildVon = (f) => (cur(f) && cur(f).bild) || f.standard;
   const textVon = (f) => (cur(f) && cur(f).bildtext) || f.bildtext;
+  const altVon = (f) => (cur(f) && cur(f).alt) || f.alt;
+  /* Der grosse Titel im Fenster und der Text der Karte: Bildtext, sonst die Beschreibung ("Was ist zu sehen?"), jeweils wie gespeichert */
+  const titelVon = (f) => textVon(f) || altVon(f) || f.key;
 
   /* Pfad im HTML ("../assets/…") -> Pfad ab der Wurzel ("assets/…") */
   function wurzel(seite, src) {
@@ -40,6 +43,19 @@
     } catch {
       return '';
     }
+  }
+
+  /* Ueberschrift ueber dem Foto: die letzte Ueberschrift (h1 bis h4) vor dem Foto im selben Reiter bzw. Bereich;
+     steht keine davor, die erste des Bereichs */
+  function ueberschriftVon(el) {
+    const root = el.closest('.tab-pane, section') || el.ownerDocument;
+    const hs = [...root.querySelectorAll('h1, h2, h3, h4')].filter((h) => !h.closest('figure, figcaption'));
+    let davor = null;
+    for (const h of hs) {
+      if (h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) davor = h;
+      else break;
+    }
+    return davor || hs.find((h) => /^H[12]$/.test(h.tagName)) || null;
   }
 
   async function scan() {
@@ -59,8 +75,7 @@
         const img = el.tagName === 'IMG' ? el : el.querySelector('img');
         if (!/^[a-z0-9-]+$/.test(key) || !img) continue;
         /* Abschnitt der Stelle: Ueberschrift des Reiters bzw. Bereichs */
-        const pane = el.closest('.tab-pane, section');
-        const h = pane && pane.querySelector('h1, h2');
+        const h = ueberschriftVon(el);
         const stelle = { seitenTitel, bereich: h ? clean(h.textContent) : '' };
         const cap = el.tagName === 'FIGURE' ? el.querySelector('figcaption') : null;
         if (gefunden.has(key)) {
@@ -120,7 +135,7 @@
         return `<button type="button" class="en-card" data-key="${esc(f.key)}">` +
           `<span class="en-thumb"><img src="${esc(A.imageUrl(bildVon(f)))}" alt="" loading="lazy"/></span>` +
           '<span class="en-card-body fo-card-body">' +
-            `<span class="fo-card-text">${esc(textVon(f) || f.alt || f.key)}</span>` +
+            `<span class="fo-card-text">${esc(titelVon(f))}</span>` +
             `<span class="fo-card-meta">${esc(stellenText(f))}</span>` +
             `<span class="adm-badge${own ? ' on' : ''}">${own ? 'Ausgetauscht' : 'Ursprüngliches Foto'}</span>` +
           '</span></button>';
@@ -130,25 +145,29 @@
 
   /* "Seite · Abschnitt", bei mehreren Stellen alle */
   const stelleText = (s) => [s.seitenTitel, s.bereich].filter(Boolean).join(' · ');
+  /* Bei einem Foto an einer einzigen Stelle gilt die geaenderte Ueberschrift (nicht mehr die ursprüngliche der Seite) */
+  const bereichVon = (f) => (f.stellen.length === 1 && cur(f) && cur(f).titel) || f.bereich;
+  const stelleVon = (f, s) => stelleText(f.stellen.length === 1 ? { ...s, bereich: bereichVon(f) } : s);
   const stellenText = (f) => (f.stellen.length > 1
     ? `An ${f.stellen.length} Stellen: ${f.stellen.map(stelleText).join('; ')}`
-    : f.bereich);
+    : bereichVon(f));
 
   /* ---------- Fenster ---------- */
   function zeigen() {
     $('fo-prev').src = image ? image.url : A.imageUrl(bildVon(edit));
   }
-  function openEditor(key) {
+  async function openEditor(key) {
     edit = fotos.find((f) => f.key === key);
     if (!edit) return;
+    await A.credits.load();   /* der Bildnachweis muss geladen sein, bevor das Fenster ihn zeigt */
     if (image) URL.revokeObjectURL(image.url);
     image = null;
     const form = $('fo-form');
     form.reset();
     A.clearErrors(form);
     const own = cur(edit);
-    $('fo-dlg-title').textContent = textVon(edit) || edit.alt || edit.key;
-    $('fo-dlg-tag').textContent = stelleText(edit.stellen[0]);
+    $('fo-dlg-title').textContent = titelVon(edit);
+    $('fo-dlg-tag').textContent = stelleVon(edit, edit.stellen[0]);
     /* Die Ueberschrift gilt nur, wenn das Foto an einer einzigen Stelle steht */
     $('fo-titel-feld').hidden = edit.stellen.length > 1 || !edit.bereich;
     $('fo-titel').value = (own && own.titel) || edit.bereich;
@@ -156,6 +175,7 @@
     $('fo-text').value = (own && own.bildtext) || edit.bildtext;
     $('fo-text').placeholder = edit.bildtext || 'Kein Bildtext';
     $('fo-alt').value = (own && own.alt) || edit.alt;
+    $('fo-credit').value = A.credits.get(bildVon(edit));
     $('fo-mehr').hidden = edit.stellen.length < 2;
     $('fo-mehr').innerHTML = `Dieses Foto steht an ${edit.stellen.length} Stellen, der Austausch gilt für alle:<br>` +
       edit.stellen.map((s) => `– ${esc(stelleText(s))}`).join('<br>');
@@ -211,7 +231,9 @@
     const bildtext = clean($('fo-text').value);
     const alt = clean($('fo-alt').value);
     const titel = $('fo-titel-feld').hidden ? '' : clean($('fo-titel').value);
-    if (!image && !old && bildtext === f.bildtext && alt === f.alt && (!titel || titel === f.bereich)) {
+    const credit = clean($('fo-credit').value);
+    const creditAlt = A.credits.get(bildVon(f));
+    if (!image && !old && bildtext === f.bildtext && alt === f.alt && (!titel || titel === f.bereich) && credit === creditAlt) {
       $('fo-dlg').close();
       return;
     }
@@ -231,10 +253,15 @@
       const next = { ...eigen };
       if (!eintrag.bild && !eintrag.bildtext && !eintrag.alt && !eintrag.titel) delete next[f.key];
       else next[f.key] = eintrag;
-      const direct = await persist(next);
+      let direct = await persist(next);
+      /* Bildnachweis gehoert zum Bildpfad: beim neuen Bild neu eintragen, beim ersetzten eigenen Bild entfernen */
+      const changes = { [eintrag.bild || f.standard]: credit };
+      if (image && old && old.bild && old.bild !== eintrag.bild && OWN.test(old.bild)) changes[old.bild] = '';
+      const dc = await A.credits.save(changes);
+      if (dc === false) direct = false;
       if (image && old && old.bild !== eintrag.bild) await dropOld(old.bild);
       $('fo-dlg').close();
-      const name = bildtext || f.alt || f.key;
+      const name = bildtext || alt || f.alt || f.key;
       A.toast(direct ? `Gespeichert: ${name}.` : `${name} übernommen. Bitte unten die Dateien herunterladen.`);
       A.log(`Foto der Seite ${image ? 'ausgetauscht' : 'geändert'}: ${f.seitenTitel} · ${name}`);
     } catch (err) {
@@ -258,6 +285,7 @@
       const next = { ...eigen };
       delete next[f.key];
       const direct = await persist(next);
+      if (OWN.test(old.bild || '')) await A.credits.set(old.bild, '');
       await dropOld(old.bild);
       $('fo-dlg').close();
       A.toast(direct ? 'Ursprüngliches Foto wiederhergestellt.' : 'Übernommen. Bitte unten die Datei herunterladen.');
@@ -276,6 +304,12 @@
     A.wireDrop($('fo-drop'));
     $('fo-file').addEventListener('change', (ev) => onFile(ev.target.files[0]));
     $('fo-form').addEventListener('submit', save);
+    /* der grosse Titel folgt dem, was man tippt */
+    const liveTitel = () => {
+      if (edit) $('fo-dlg-title').textContent = clean($('fo-text').value) || clean($('fo-alt').value) || edit.key;
+    };
+    $('fo-text').addEventListener('input', liveTitel);
+    $('fo-alt').addEventListener('input', liveTitel);
     $('fo-reset').addEventListener('click', reset);
     $('fo-dlg').addEventListener('close', () => {
       if (image) URL.revokeObjectURL(image.url);
@@ -283,6 +317,7 @@
     });
     A.guard(() => $('fo-dlg').open && dirty());
     A.folder.on((state) => { if (state === 'ok') load(); });
+    A.credits.load();
     await load();
   });
 })();

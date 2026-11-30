@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com/gtag/; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"/>
-<meta name="color-scheme" content="light"/>
+<meta name="color-scheme" content="light dark"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <link rel="icon" href="../favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png"/>
@@ -144,10 +144,11 @@
   <div class="v3-hero-in">
     <p class="v3-eyebrow">Parrocchia e Convento di Sant’Agostino</p>
     <h1 class="v3-h" id="v3-h">Chiesa degli Agostiniani Vienna</h1>
-    <p class="v3-sub">La chiesa parrocchiale di corte degli Asburgo, nel cuore della Hofburg di Vienna. Un luogo di preghiera, di musica sacra e di comunità.</p>
-    <div class="v3-actions">
-      <a class="btn btn-gold" href="pages/augustinerkirche.html#p-zeiten">Orari delle Messe</a>
-      <a class="btn btn-outline-w" href="pages/musik.html#p-hochaemter">Messe solenni</a>
+    <p class="v3-sub">Un tempo chiesa parrocchiale di corte nel cuore di Vienna, oggi luogo di fede viva, di liturgia solenne, di grande musica sacra e di comunità vissuta</p>
+    <div class="v3-doors" role="group" aria-label="Sezioni">
+      <a class="v3-door" href="pages/augustiner.html"><span class="v3-door-t">Agostiniani</span><svg class="v3-door-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="v3-door" href="pages/augustinerkirche.html"><span class="v3-door-t">Chiesa degli Agostiniani</span><svg class="v3-door-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="v3-door" href="pages/musik.html"><span class="v3-door-t">Musica sacra</span><svg class="v3-door-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
     <div class="v3-today-grid" role="list" aria-label="In breve">
     <a role="listitem" class="v3-info" id="v2-next-box" href="pages/musik.html#p-hochaemter">
@@ -157,18 +158,18 @@
       <span class="v3-info-s" id="v2-next-s">con coro, solisti e orchestra</span></span>
       <span class="v3-info-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
     </a>
-    <a role="listitem" class="v3-info" href="pages/augustinerkirche.html#p-fuehrungen">
-      <span class="v3-info-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V10l8-6 8 6v11"/><path d="M9 21v-6h6v6"/></svg></span>
-      <span class="v3-info-txt"><span class="v3-info-k">Visita</span>
-      <span class="v3-info-t">Visite guidate</span>
-      <span class="v3-info-s">La chiesa e la Cripta dei Cuori degli Asburgo</span></span>
+    <a role="listitem" class="v3-info" href="pages/kalender.html#woche">
+      <span class="v3-info-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+      <span class="v3-info-txt"><span class="v3-info-k">Questa settimana</span>
+      <span class="v3-info-t">Calendario settimanale</span>
+      <span class="v3-info-s">Celebrazioni, appuntamenti e santi del giorno</span></span>
       <span class="v3-info-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
     </a>
     <a role="listitem" class="v3-info" href="pages/kontakt.html">
       <span class="v3-info-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
-      <span class="v3-info-txt"><span class="v3-info-k">Indirizzo</span>
-      <span class="v3-info-t">Josefsplatz</span>
-      <span class="v3-info-s">Ingresso della chiesa · Convento: Augustinerstraße 3, 1010 Vienna</span></span>
+      <span class="v3-info-txt"><span class="v3-info-k">Venite a trovarci!</span>
+      <span class="v3-info-t">Chiesa degli Agostiniani</span>
+      <span class="v3-info-s">Ingresso: 1010 Vienna, Hofburg – Josefsplatz</span></span>
       <span class="v3-info-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
     </a>
   </div>
@@ -184,25 +185,28 @@
       <a class="btn btn-outline v3-heute-btn" href="pages/kalender.html#woche">Tutta la settimana</a>
     </div>
     <ol class="v3-heute-list" id="v3-heute-list" aria-live="polite">
-      <li class="v3-heute-empty">Tutte le celebrazioni sono indicate negli <a href="pages/augustinerkirche.html#p-zeiten">orari delle Messe</a>.</li>
+      <li class="v3-heute-empty">Tutte le celebrazioni sono indicate nel <a href="pages/kalender.html#woche">calendario settimanale</a>.</li>
     </ol>
   </div>
 </section>
 
+
+
+
 <section class="v3-sec" aria-labelledby="v3-ways-h">
   <div class="v3-in">
     <div class="v3-head">
-      <h2 class="v3-title" id="v3-ways-h">Scoprire</h2>
-      <p class="v3-lead">La chiesa, la sua musica e i frati agostiniani.</p>
+      <h2 class="v3-title" id="v3-ways-h">Potrebbe interessarle anche …</h2>
+      <p class="v3-lead">Tutto su chiesa, parrocchia, musica e Ordine.</p>
     </div>
     <div class="v3-ways">
       <article class="v3-way" data-entdecken="pfarre">
-        <a class="v3-way-img" href="pages/augustinerkirche.html#p-zeiten" tabindex="-1" aria-hidden="true"><img src="../assets/img/startseite/hochamt-in-st-augustin-m.webp" alt="" loading="lazy" decoding="async" data-bn=""/></a>
-        <h3><a href="pages/augustinerkirche.html#p-zeiten">Celebrazioni</a></h3>
+        <a class="v3-way-img" href="../pages/augustinerkirche.html#p-pfarre" tabindex="-1" aria-hidden="true"><img src="../assets/img/startseite/hochamt-in-st-augustin-m.webp" alt="" loading="lazy" decoding="async" data-bn=""/></a>
+        <h3><a href="../pages/augustinerkirche.html#p-pfarre">Liturgia e parrocchia</a></h3>
         <ul>
           <li><a href="pages/augustinerkirche.html#p-zeiten">Orari delle Messe</a></li>
-          <li><a href="pages/musik.html#p-hochaemter">Messe solenni</a></li>
-          <li><a href="pages/kalender.html#woche">Calendario settimanale</a></li>
+          <li><a href="../pages/augustinerkirche.html#p-predigten">Omelie</a></li>
+          <li><a href="../pages/augustinerkirche.html#p-sakramente">Sacramenti</a></li>
         </ul>
       </article>
       <article class="v3-way" data-entdecken="musik">
@@ -220,16 +224,16 @@
         <ul>
           <li><a href="pages/augustinerkirche.html#p-geschichte">Storia</a></li>
           <li><a href="pages/augustinerkirche.html#p-herzgruft">La Cripta dei Cuori</a></li>
-          <li><a href="pages/augustinerkirche.html#p-rundgang">Visita della chiesa</a></li>
+          <li><a href="pages/augustinerkirche.html#p-fuehrungen">Visite guidate</a></li>
         </ul>
       </article>
       <article class="v3-way" data-entdecken="runden">
-        <a class="v3-way-img" href="pages/augustinerkirche.html#p-fuehrungen" tabindex="-1" aria-hidden="true"><img src="../assets/img/startseite/adventlichter-in-st-augustin-m.webp" alt="" loading="lazy" decoding="async" data-bn=""/></a>
-        <h3><a href="pages/augustinerkirche.html#p-fuehrungen">La sua visita</a></h3>
+        <a class="v3-way-img" href="../pages/augustinerkirche.html#p-runden" tabindex="-1" aria-hidden="true"><img src="../assets/img/startseite/adventlichter-in-st-augustin-m.webp" alt="" loading="lazy" decoding="async" data-bn=""/></a>
+        <h3><a href="../pages/augustinerkirche.html#p-runden">Gruppi e comunità</a></h3>
         <ul>
-          <li><a href="pages/augustinerkirche.html#p-fuehrungen">Visite guidate</a></li>
-          <li><a href="pages/kontakt.html">Come arrivare</a></li>
-          <li><a href="pages/kontakt.html#kontakt">Contatti</a></li>
+          <li><a href="../pages/augustinerkirche.html#p-runden">Tutti i gruppi</a></li>
+          <li><a href="../pages/runden/ministranten.html">Chierichetti</a></li>
+          <li><a href="../pages/runden/senioren.html">Anziani</a></li>
         </ul>
       </article>
       <article class="v3-way" data-entdecken="augustiner">
@@ -237,16 +241,17 @@
         <h3><a href="pages/augustiner.html">Gli Agostiniani</a></h3>
         <ul>
           <li><a href="pages/augustiner.html#p-augustinus">Sant’Agostino</a></li>
-          <li><a href="../pages/augustiner.html#p-orden">L’Ordine (in tedesco)</a></li>
-          <li><a href="../pages/augustiner.html#p-wien">Gli Agostiniani a Vienna (in tedesco)</a></li>
+          <li><a href="../pages/augustiner.html#p-orden">L’Ordine</a></li>
+          <li><a href="../pages/augustiner.html#p-berufung">Diventare agostiniano</a></li>
         </ul>
       </article>
       <article class="v3-way" data-entdecken="aspersdorf">
         <a class="v3-way-img" href="../pages/aspersdorf.html" tabindex="-1" aria-hidden="true"><img src="../assets/img/aspersdorf/aspersdorf-kirche-m.webp" alt="" loading="lazy" decoding="async" data-bn=""/></a>
         <h3><a href="../pages/aspersdorf.html">Parrocchia di Aspersdorf</a></h3>
         <ul>
-          <li><a href="../pages/aspersdorf.html">San Giorgio, Aspersdorf (in tedesco)</a></li>
-          <li><a href="../pages/aspersdorf.html#p-gottesdienste">Celebrazioni (in tedesco)</a></li>
+          <li><a href="../pages/aspersdorf.html#p-gottesdienste">Celebrazioni</a></li>
+          <li><a href="../pages/aspersdorf.html#p-kirche">La chiesa</a></li>
+          <li><a href="../pages/aspersdorf.html#p-friedhof">Cimitero</a></li>
         </ul>
       </article>
     </div>
@@ -264,7 +269,19 @@
     </div>
     <div class="v3-actions">
       <a class="btn btn-gold" href="pages/musik.html#p-hochaemter">Tutte le Messe solenni</a>
-      <a class="btn btn-outline-w" href="pages/musik.html">Musica sacra</a>
+      <a class="btn btn-outline-w" href="pages/musik.html">Alla musica sacra</a>
+    </div>
+  </div>
+</section>
+
+<section class="v3-sec v3-news" aria-labelledby="aktuelles-h">
+  <div class="v3-in">
+    <div class="v3-head v3-head-row">
+      <h2 class="v3-title" id="aktuelles-h">Novità · Galleria fotografica</h2>
+      <a class="v3-more" href="../pages/archiv.html">Tutte le notizie</a>
+    </div>
+    <div class="news-grid" id="news-grid" data-base="../" data-seite="startseite" aria-live="polite">
+      <p class="s-text">Le ultime notizie si trovano nell’<a class="link-arr" href="../pages/archiv.html">archivio</a>.</p>
     </div>
   </div>
 </section>
@@ -286,45 +303,98 @@
 <section class="v3-end" aria-labelledby="v3-end-h">
   <div class="v3-in">
     <h2 class="v3-end-h" id="v3-end-h">Accesso rapido</h2>
-    <p class="v3-end-text">Le pagine più consultate a portata di clic<span class="v3-nur-breit">, qui sotto tutto ciò che è disponibile in italiano</span>.</p>
+    <p class="v3-end-text">Le pagine più consultate a portata di clic<span class="v3-nur-breit">, comprese tutte le pagine del sito</span>.</p>
     <div class="v3-chips">
-      <a href="pages/augustinerkirche.html#p-zeiten">Orari delle Messe</a>
-      <a href="pages/musik.html#p-hochaemter">Messe solenni</a>
-      <a href="pages/augustinerkirche.html#p-fuehrungen">Visite guidate</a>
-      <a href="pages/augustinerkirche.html#p-herzgruft">Cripta dei Cuori</a>
-      <a href="pages/augustinerkirche.html#p-rundgang">Visita della chiesa</a>
+      <a href="pages/kalender.html#woche">Calendario settimanale</a>
+      <a href="../pages/augustinerkirche.html#p-wiedereintritt">Rientro nella Chiesa</a>
+      <a href="pages/musik.html#p-patenschaft">Sponsorizzazione</a>
+      <a href="pages/augustinerkirche.html#p-rundgang">Giro della chiesa</a>
       <a href="pages/kontakt.html">Contatti</a>
     </div>
 
     <details class="v3-all">
-      <summary>Mostra tutte le pagine in italiano</summary>
+      <summary>Mostra tutte le pagine</summary>
       <div class="v3-all-grid">
         <div>
           <h3>Chiesa degli Agostiniani</h3>
           <a href="pages/augustinerkirche.html">Panoramica</a>
           <a href="pages/augustinerkirche.html#p-zeiten">Orari delle Messe</a>
-          <a href="pages/augustinerkirche.html#p-geschichte">Storia</a>
+          <a href="pages/kalender.html">Calendario</a>
+          <a href="../pages/augustinerkirche.html#p-predigten">Omelie e discorsi</a>
+          <a href="../pages/augustinerkirche.html#p-sakramente">Sacramenti</a>
+          <a href="../pages/augustinerkirche.html#p-wiedereintritt">Rientro nella Chiesa</a>
+          <a href="../pages/augustinerkirche.html#p-pfarre">Parrocchia di Sant’Agostino</a>
+          <a href="../pages/augustinerkirche.html#p-pfarrer">Parroco</a>
+          <a href="../pages/augustinerkirche.html#p-seelsorger">Sacerdoti e operatori pastorali</a>
+          <a href="../pages/augustinerkirche.html#p-pgr">Consiglio parrocchiale</a>
+          <a href="../pages/augustinerkirche.html#p-kanzlei">Segreteria parrocchiale</a>
+          <a href="pages/augustinerkirche.html#p-geschichte">Cenni storici</a>
           <a href="pages/augustinerkirche.html#p-herzgruft">La Cripta dei Cuori</a>
           <a href="pages/augustinerkirche.html#p-fuehrungen">Visite guidate</a>
-          <a href="pages/augustinerkirche.html#p-rundgang">Visita della chiesa</a>
+          <a href="pages/augustinerkirche.html#p-rundgang">Giro della chiesa</a>
+        </div>
+        <div>
+          <h3>Gruppi</h3>
+          <a href="../pages/augustinerkirche.html#p-runden">Tutti i gruppi</a>
+          <a href="../pages/runden/bibelpur.html">BIBELpur</a>
+          <a href="../pages/runden/fensterblick.html">Fensterblick</a>
+          <a href="../pages/runden/fusswallfahrt.html">Pellegrinaggio a piedi degli Agostiniani</a>
+          <a href="../pages/runden/glaube-konkret.html">Glaube konkret</a>
+          <a href="../pages/runden/ministranten.html">Chierichetti</a>
+          <a href="../pages/runden/oekumenekreis.html">Circolo ecumenico Innere Stadt</a>
+          <a href="../pages/runden/senioren.html">Anziani a Sant’Agostino</a>
+          <h3>Novità</h3>
+          <a href="../pages/archiv.html">Archivio delle notizie</a>
+          <a href="pages/kalender.html#woche">Calendario settimanale</a>
         </div>
         <div>
           <h3>Musica sacra</h3>
           <a href="pages/musik.html">Panoramica</a>
           <a href="pages/musik.html#p-hochaemter">Messe solenni</a>
+          <a href="../pages/musik.html#p-hochaemter-archiv">Archivio delle Messe solenni</a>
           <a href="pages/musik.html#p-chor">Coro</a>
+          <a href="pages/musik.html#p-kammerchor">Coro da camera</a>
           <a href="pages/musik.html#p-orchester">Orchestra</a>
-          <a href="pages/musik.html#p-orgeln">Gli organi</a>
+          <a href="../pages/musik.html#p-solisten">Solisti</a>
+          <a href="../pages/musik.html#p-repertoire">Repertorio</a>
+          <a href="pages/musik.html#p-leitung">Direttore della musica sacra</a>
+          <a href="../pages/musik.html#p-gastdirigenten">Direttori ospiti</a>
+          <a href="../pages/musik.html#p-organisten">Organisti</a>
           <a href="pages/orgel-rieger.html">Organo Rieger</a>
           <a href="pages/orgel-reil.html">Organo Reil</a>
-          <a href="pages/musik.html#p-patenschaft">Sponsorizzazione</a>
+          <a href="pages/musik.html#p-patenschaft">Associazione dei sostenitori</a>
+          <a href="../pages/musik.html#p-galerie">Galleria</a>
         </div>
         <div>
           <h3>Gli Agostiniani</h3>
+          <a href="pages/augustiner.html">Panoramica</a>
           <a href="pages/augustiner.html#p-augustinus">Sant’Agostino</a>
+          <a href="../pages/augustiner.html#p-regel">Regola di Sant’Agostino</a>
+          <a href="../pages/augustiner.html#p-spiritualitaet">Spiritualità</a>
+          <a href="../pages/augustiner.html#p-forschung">Ricerca</a>
+          <a href="../pages/augustiner.html#p-orden">Storia dell’Ordine</a>
+          <a href="../pages/augustiner.html#p-ordensheilige">Santi dell’Ordine</a>
+          <a href="../pages/augustiner.html#p-bedeutende">Agostiniani illustri</a>
+          <a href="../pages/augustiner.html#p-leo">Papa Leone XIV</a>
+          <a href="../pages/augustiner.html#p-vikariat">Vicariato</a>
+          <a href="../pages/augustiner.html#p-wien">Agostiniani a Vienna</a>
+          <a href="../pages/augustiner.html#p-berufung">Diventare agostiniano</a>
+          <a href="../pages/augustiner.html#p-links">Link</a>
+        </div>
+        <div>
+          <h3>Aspersdorf</h3>
+          <a href="../pages/aspersdorf.html">Panoramica</a>
+          <a href="../pages/aspersdorf.html#p-leitung">Guida</a>
+          <a href="../pages/aspersdorf.html#p-kirche">La chiesa</a>
+          <a href="../pages/aspersdorf.html#p-gottesdienste">Celebrazioni</a>
+          <a href="../pages/aspersdorf.html#p-sakramente">Sacramenti</a>
+          <a href="../pages/aspersdorf.html#p-wiedereintritt">Rientro nella Chiesa</a>
+          <a href="../pages/aspersdorf.html#p-dienste">Servizi</a>
+          <a href="../pages/aspersdorf.html#p-friedhof">Cimitero</a>
           <h3>Servizio</h3>
-          <a href="pages/kontakt.html">Contatti e come arrivare</a>
-          <a href="../index.html">Tutte le pagine in tedesco</a>
+          <a href="pages/kontakt.html">Contatti</a>
+          <a href="../pages/impressum.html">Note legali (Impressum)</a>
+          <a href="../pages/datenschutz.html">Privacy (Datenschutz)</a>
         </div>
       </div>
     </details>
@@ -346,6 +416,7 @@
 <script src="../js/seiten/hochaemter-start.js"></script>
 <script src="../js/gemeinsam/kalender-daten.js"></script>
 <script src="../js/seiten/start-v2.js"></script>
+<script src="../js/seiten/news.js"></script>
 <script src="../js/gemeinsam/inhalte.js"></script>
 <script src="../js/gemeinsam/lightbox.js"></script>
 </body>

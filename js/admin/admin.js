@@ -125,42 +125,46 @@
      Gespeichert als rechte: { bereiche: [Schluessel], runden: [Runden-IDs] };
      der Schluessel "runden" bedeutet alle Runden samt Anlegen, Loeschen und
      Reihenfolge, sonst nur die einzeln genannten Runden bearbeiten. */
+  /* Gruppen und Reihenfolge wie in der Seitenleiste (NAV); "entry" nennt den
+     zusammengefassten Eintrag der Leiste, unter dem die Seite als Reiter steht.
+     Die Schluessel (key) stehen so in admin/zugaenge.json: nie umbenennen. */
   const AREAS = [
     { key: 'neuigkeiten', label: 'Neuigkeiten', group: 'Aktuelles', page: 'neuigkeiten.html' },
     { key: 'termine', label: 'Veranstaltungen (Ausflüge, Feste …)', group: 'Aktuelles', page: 'termine.html' },
-    { key: 'startseite', label: 'Titelfotos, Fotos der Seiten und Das könnte Sie interessieren', group: 'Website', page: 'startseite.html' },
-    { key: 'hinweise', label: 'Wichtiger Hinweis (oben auf der Website)', group: 'Website', page: 'hinweise.html' },
-    { key: 'sprueche', label: 'Zitate (unten auf den Seiten)', group: 'Website', page: 'sprueche.html' },
-    { key: 'design', label: 'Kopfzeile (Farbe, Logo, Name)', group: 'Website', page: 'design.html' },
-    { key: 'navigation', label: 'Menü der Website', group: 'Website', page: 'navigation.html' },
+    { key: 'hochaemter', label: 'Hochämter', group: 'Aktuelles', page: 'hochaemter.html' },
+    { key: 'plakat', label: 'Plakat Hochamt', entry: 'Plakate & QR-Codes', group: 'Aktuelles', page: 'plakat.html' },
+    { key: 'wochenplakat', label: 'Plakat Wochenkalender', entry: 'Plakate & QR-Codes', group: 'Aktuelles', page: 'wochenplakat.html' },
+    { key: 'qrcode', label: 'QR-Codes', entry: 'Plakate & QR-Codes', group: 'Aktuelles', page: 'qrcode.html' },
+    { key: 'gottesdienste', label: 'Gottesdienstzeiten (mit Plänen & Aushängen)', group: 'Pfarre & Kloster', page: 'gottesdienste.html' },
+    { key: 'wochenkalender', label: 'Wochenkalender (mit Heiligenkalender & Kirchenjahr)', group: 'Pfarre & Kloster', page: 'wochenkalender.html' },
+    { key: 'kontakt', label: 'Pfarrkanzlei & Kontakt (mit Texten der Seite Kontakt)', group: 'Pfarre & Kloster', page: 'kontakt.html' },
+    { key: 'mitbrueder', label: 'Mitbrüder', entry: 'Mitbrüder & Pfarrgemeinderat', group: 'Pfarre & Kloster', page: 'personen.html' },
+    { key: 'pgr', label: 'Pfarrgemeinderat', entry: 'Mitbrüder & Pfarrgemeinderat', group: 'Pfarre & Kloster', page: 'pgr.html' },
+    { key: 'predigten', label: 'Predigten & Ansprachen', group: 'Pfarre & Kloster', page: 'predigten.html' },
+    { key: 'rundgang', label: 'Kirchenrundgang', group: 'Pfarre & Kloster', page: 'rundgang.html' },
+    { key: 'texte', label: 'Texte der Seiten (Pfarrer, Sakramente, Führungen …)', group: 'Pfarre & Kloster', page: 'texte.html' },
+    { key: 'musik-personen', label: 'Leitung & Organisten', entry: 'Leitung, Organisten & Solisten', group: 'Kirchenmusik', page: 'personen.html' },
+    { key: 'solisten', label: 'Solisten', entry: 'Leitung, Organisten & Solisten', group: 'Kirchenmusik', page: 'solisten.html' },
+    { key: 'repertoire', label: 'Repertoire & Komponisten', group: 'Kirchenmusik', page: 'repertoire.html' },
+    { key: 'paten', label: 'Paten & Spenden (Paten, Ehrenpaten, Spendenmöglichkeiten)', group: 'Kirchenmusik', page: 'paten.html' },
+    { key: 'cds', label: 'CDs', entry: 'CDs & Galerie', group: 'Kirchenmusik', page: 'cds.html' },
+    { key: 'galerie', label: 'Galerie (Fotos, Videos, Aufnahmen)', entry: 'CDs & Galerie', group: 'Kirchenmusik', page: 'galerie.html' },
+    { key: 'musik-texte', label: 'Texte der Kirchenmusik (Leitung, Chor, Orchester, Orgeln …)', group: 'Kirchenmusik', page: 'texte.html' },
+    { key: 'asp-gottesdienste', label: 'Gottesdienste & Termine (mit Monatsblatt erstellen)', group: 'Pfarre Aspersdorf', page: 'aspersdorf-gottesdienste.html' },
+    { key: 'asp-wochen', label: 'Monatsblätter (PDF) auf der Website', entry: 'Monatsblatt', group: 'Pfarre Aspersdorf', page: 'aspersdorf-wochen.html' },
+    { key: 'asp-personen', label: 'Pfarrer & Leitung', entry: 'Pfarrer & Gremien', group: 'Pfarre Aspersdorf', page: 'personen.html' },
+    { key: 'asp-gremien', label: 'Pfarrgemeinderat & Vermögensverwaltungsrat', entry: 'Pfarrer & Gremien', group: 'Pfarre Aspersdorf', page: 'aspersdorf-gremien.html' },
+    { key: 'asp-friedhof', label: 'Friedhofsgebühren', group: 'Pfarre Aspersdorf', page: 'aspersdorf-friedhof.html' },
+    { key: 'asp-texte', label: 'Texte der Seiten (Leitung, Kirche, Sakramente, Friedhof …)', group: 'Pfarre Aspersdorf', page: 'texte.html' },
+    { key: 'startseite', label: 'Fotos (Titelfotos, Fotos der Seiten, Das könnte Sie interessieren)', group: 'Website', page: 'startseite.html' },
+    { key: 'hinweise', label: 'Wichtiger Hinweis (oben auf der Website)', entry: 'Hinweis & Zitate', group: 'Website', page: 'hinweise.html' },
+    { key: 'sprueche', label: 'Zitate (unten auf den Seiten)', entry: 'Hinweis & Zitate', group: 'Website', page: 'sprueche.html' },
+    { key: 'geschichte', label: 'Geschichte (Zeittafel der Augustinerkirche)', group: 'Website', page: 'geschichte.html' },
+    { key: 'design', label: 'Kopfzeile (Farbe, Logo, Name)', entry: 'Aussehen & Menü', group: 'Website', page: 'design.html' },
+    { key: 'farben', label: 'Farben ändern (ansehen darf jeder)', entry: 'Aussehen & Menü', group: 'Website', page: 'farben.html' },
+    { key: 'navigation', label: 'Menü der Website', entry: 'Aussehen & Menü', group: 'Website', page: 'navigation.html' },
     { key: 'woerterbuch', label: 'Wörterbuch (Übersetzungen der Website)', group: 'Website', page: 'woerterbuch.html' },
     { key: 'rechtliches', label: 'Impressum & Datenschutz', group: 'Website', page: 'rechtliches.html' },
-    { key: 'hochaemter', label: 'Hochämter', group: 'Aktuelles', page: 'hochaemter.html' },
-    { key: 'solisten', label: 'Solisten', group: 'Kirchenmusik', page: 'solisten.html' },
-    { key: 'paten', label: 'Paten & Spendenmöglichkeiten', group: 'Kirchenmusik', page: 'paten.html' },
-    { key: 'cds', label: 'CDs', group: 'Kirchenmusik', page: 'cds.html' },
-    { key: 'galerie', label: 'Galerie (Fotos, Videos, Aufnahmen)', group: 'Kirchenmusik', page: 'galerie.html' },
-    { key: 'musik-personen', label: 'Leitung & Organisten', group: 'Kirchenmusik', page: 'personen.html' },
-    { key: 'musik-texte', label: 'Texte der Kirchenmusik (Leitung, Chor, Orchester, Orgeln …)', group: 'Kirchenmusik', page: 'texte.html' },
-    { key: 'repertoire', label: 'Repertoire & Komponisten (Lebensdaten)', group: 'Kirchenmusik', page: 'repertoire.html' },
-    { key: 'asp-personen', label: 'Aspersdorf: Pfarrer & Leitung', group: 'Pfarre Aspersdorf', page: 'personen.html' },
-    { key: 'asp-gremien', label: 'Aspersdorf: Pfarrgemeinderat & Vermögensverwaltungsrat', group: 'Pfarre Aspersdorf', page: 'aspersdorf-gremien.html' },
-    { key: 'asp-gottesdienste', label: 'Aspersdorf: Gottesdienste & Termine (mit Monatsblatt)', group: 'Pfarre Aspersdorf', page: 'aspersdorf-gottesdienste.html' },
-    { key: 'asp-wochen', label: 'Aspersdorf: Wochenblätter (PDF)', group: 'Pfarre Aspersdorf', page: 'aspersdorf-wochen.html' },
-    { key: 'asp-friedhof', label: 'Aspersdorf: Friedhofsgebühren', group: 'Pfarre Aspersdorf', page: 'aspersdorf-friedhof.html' },
-    { key: 'asp-texte', label: 'Aspersdorf: Texte der Seiten (Leitung, Kirche, Sakramente, Friedhof …)', group: 'Pfarre Aspersdorf', page: 'texte.html' },
-    { key: 'gottesdienste', label: 'Gottesdienstzeiten', group: 'Pfarre & Kloster', page: 'gottesdienste.html' },
-    { key: 'wochenkalender', label: 'Wochenkalender', group: 'Pfarre & Kloster', page: 'wochenkalender.html' },
-    { key: 'kontakt', label: 'Pfarrkanzlei & Kontakt', group: 'Pfarre & Kloster', page: 'kontakt.html' },
-    { key: 'rundgang', label: 'Kirchenrundgang', group: 'Pfarre & Kloster', page: 'rundgang.html' },
-    { key: 'pgr', label: 'Pfarrgemeinderat', group: 'Pfarre & Kloster', page: 'pgr.html' },
-    { key: 'predigten', label: 'Predigten & Ansprachen', group: 'Pfarre & Kloster', page: 'predigten.html' },
-    { key: 'texte', label: 'Texte der Seiten (Pfarrer, Sakramente, Führungen …)', group: 'Pfarre & Kloster', page: 'texte.html' },
-    { key: 'mitbrueder', label: 'Mitbrüder', group: 'Pfarre & Kloster', page: 'personen.html' },
-    { key: 'qrcode', label: 'QR-Codes erstellen', group: 'Werkzeuge', page: 'qrcode.html' },
-    { key: 'plakat', label: 'Plakat für ein Hochamt', group: 'Werkzeuge', page: 'plakat.html' },
-    { key: 'wochenplakat', label: 'Plakat für den Wochenkalender', group: 'Werkzeuge', page: 'wochenplakat.html' },
-    { key: 'farben', label: 'Farben der Website ändern', group: 'Werkzeuge', page: 'farben.html' },
   ];
   /* "Runden" gehoert zu Pfarre & Kloster, steht aber wegen der Einzelauswahl getrennt */
   const RUNDEN_KEY = 'runden';
@@ -204,7 +208,9 @@
     /* Fotos der Seiten gehoeren ebenfalls zu den Titelfotos (Recht fuer Fotos der Website) */
     if (page === 'fotos.html') return 'startseite';
     /* Das Monatsblatt gehoert zu den Gottesdiensten & Terminen von Aspersdorf (dieselbe Datei) */
-    if (page === 'aspersdorf-monatsblatt.html') return 'asp-gottesdienste';
+    if (page === 'aspersdorf-monatsblatt.html' || page === 'aspersdorf-termine.html' || page === 'aspersdorf-wochenkalender.html') return 'asp-gottesdienste';
+    /* Plaene und Aushaenge unter den Gottesdienstzeiten gehoeren zu den Gottesdienstzeiten der Augustinerkirche */
+    if (page === 'zeiten-bilder.html') return 'gottesdienste';
     /* Der Heiligenkalender gehoert zum Wochenkalender */
     if (page === 'heiligenkalender.html') return 'wochenkalender';
     if (page === 'personen.html') return personenKey(personenBereich());
@@ -1154,11 +1160,11 @@
     [/^data\/personen\.json$/, 'Personen'], [/^data\/repertoire\.json$/, 'Repertoire'],
     [/^data\/gottesdienste\.json$/, 'Gottesdienstzeiten'], [/^data\/wochenkalender\.json$/, 'Wochenkalender'], [/^data\/heiligenkalender\.json$/, 'Heiligenkalender'], [/^data\/woerterbuch\.json$/, 'Wörterbuch'], [/^data\/kontakt\.json$/, 'Pfarrkanzlei & Kontakt'],
     [/^data\/runden\.json$/, 'Runden'], [/^data\/rundgang\.json$/, 'Kirchenrundgang'], [/^data\/pgr\.json$/, 'Pfarrgemeinderat'], [/^data\/predigten\.json$/, 'Predigten & Ansprachen'],
-    [/^data\/pgr-aspersdorf\.json$/, 'Aspersdorf: Gremien'], [/^data\/aspersdorf-wochen\.json$/, 'Aspersdorf: Wochenblätter'], [/^data\/aspersdorf-gottesdienste\.json$/, 'Aspersdorf: Gottesdienste & Termine'], [/^data\/texte\.json$/, 'Texte der Seiten'], [/^data\/friedhof\.json$/, 'Aspersdorf: Friedhofsgebühren'],
+    [/^data\/pgr-aspersdorf\.json$/, 'Aspersdorf: Gremien'], [/^data\/aspersdorf-wochen\.json$/, 'Aspersdorf: Monatsblätter'], [/^data\/aspersdorf-gottesdienste\.json$/, 'Aspersdorf: Gottesdienstzeiten'], [/^data\/aspersdorf-termine\.json$/, 'Aspersdorf: Termine'], [/^data\/aspersdorf-wochenkalender\.json$/, 'Aspersdorf: Wochenkalender'], [/^data\/zeiten-bilder\.json$/, 'Gottesdienstzeiten: Pläne & Aushänge'], [/^data\/texte\.json$/, 'Texte der Seiten'], [/^data\/friedhof\.json$/, 'Aspersdorf: Friedhofsgebühren'],
     [/^data\/bildnachweise\.json$/, 'Bildnachweise'], [/^data\/rechtliches\.json$/, 'Impressum & Datenschutz'],
-    [/^data\/sprueche\.json$/, 'Zitate'], [/^data\/themen\.json$/, 'Kopfzeile'], [/^data\/navigation\.json$/, 'Menü der Website'], [/^data\/startseite-[a-z]+\.json$/, 'Titelfotos'],
+    [/^data\/sprueche\.json$/, 'Zitate'], [/^data\/geschichte\.json$/, 'Geschichte'], [/^data\/themen\.json$/, 'Kopfzeile'], [/^data\/navigation\.json$/, 'Menü der Website'], [/^data\/startseite-[a-z]+\.json$/, 'Titelfotos'],
     [/^admin\/zugaenge\.json$/, 'Benutzer & Passwörter'], [/^admin\/mitteilungen\.json$/, 'Nachricht an alle'],
-    [/^assets\/img\/startseite\//, 'Startseite'], [/^assets\/img\/news\//, 'Neuigkeiten'], [/^assets\/img\/predigten\//, 'Predigten und Ansprachen'], [/^assets\/pdf\/aspersdorf\//, 'Aspersdorf: Wochenblätter'], [/^assets\//, 'Dateien']
+    [/^assets\/img\/startseite\//, 'Startseite'], [/^assets\/img\/news\//, 'Neuigkeiten'], [/^assets\/img\/predigten\//, 'Predigten und Ansprachen'], [/^assets\/pdf\/aspersdorf\//, 'Aspersdorf: Monatsblätter'], [/^assets\//, 'Dateien']
   ];
   const areaOf = (path) => (AREA_FILES.find(([re]) => re.test(path)) || [null, fileName(path)])[1];
 
@@ -2175,84 +2181,138 @@
   }
 
   /* ---------- Seitenleiste ---------- */
-  /* Alle Bereiche links in einer festen Leiste, nach Themen gruppiert (dieselben
-     Gruppen wie die Liste auf der Uebersicht). Gezeigt wird nur, was die angemeldete
-     Person bearbeiten darf; leere Gruppen fallen weg. Am Handy klappt die Leiste
-     ueber den Knopf "Menue" von links herein.
-     Eintrag: [Adresse, Name, Symbol, weitere Suchwoerter] */
+  /* Alle Bereiche links in einer festen Leiste, nach Themen gruppiert. Verwandte
+     Seiten sind zu einem Eintrag zusammengefasst; auf diesen Seiten steht unter der
+     Ueberschrift ein eigenes Untermenue (Reiter) zum Wechseln. Gezeigt wird nur, was
+     die angemeldete Person bearbeiten darf; leere Eintraege und Gruppen fallen weg.
+     Am Handy klappt die Leiste ueber den Knopf "Menue" von links herein.
+     Eintrag: [Adresse, Name, Symbol, weitere Suchwoerter]
+     Zusammengefasster Eintrag: [null, Name, Symbol, '', [[Adresse, Name, Suchwoerter], …]] */
   const NAV = [
-    { items: [['uebersicht.html', 'Übersicht', 'home', 'Start Noch offen Zuletzt geändert']] },
+    { items: [
+      ['uebersicht.html', 'Übersicht', 'home', 'Start Noch offen Zuletzt geändert'],
+      ['anleitung.html', 'Anleitung', 'info', 'Hilfe Anleitung Erklärung Fragen Wie geht das Was gehört wohin']
+    ] },
     { label: 'Aktuelles', items: [
       ['neuigkeiten.html', 'Neuigkeiten', 'news', 'Meldungen Plakat News'],
       ['termine.html', 'Veranstaltungen', 'calendar', 'Termine Ausflüge Feste'],
-      ['hochaemter.html', 'Hochämter', 'music', 'Messen Werke Dirigent Organist Zelebrant']
+      ['hochaemter.html', 'Hochämter', 'music', 'Messen Werke Dirigent Organist Zelebrant'],
+      [null, 'Plakate & QR-Codes', 'qr', '', [
+        ['plakat.html', 'Plakat Hochamt', 'Plakat Hochamt Word docx Aushang Drucken Messe Programm'],
+        ['wochenplakat.html', 'Plakat Wochenkalender', 'Wochenkalender Wochenplakat Aushang Plakat Woche Drucken PDF PNG Bild der Woche'],
+        ['qrcode.html', 'QR-Codes', 'QR Code Plakat Flyer Link Barcode PNG SVG transparent Farbe Logo Download']
+      ]]
     ] },
     { label: 'Pfarre & Kloster', items: [
-      ['gottesdienste.html', 'Gottesdienstzeiten', 'clock', 'Regelmäßige Termine Gottesdienste Messen Kanzleistunden Wochenplan Ferien Pausen Vesper Laudes'],
-      ['wochenkalender.html', 'Wochenkalender', 'calendarWeek', 'Woche Zelebrant Heilige Druck'],
-      ['heiligenkalender.html', 'Heiligenkalender & Kirchenjahr', 'book', 'Heilige des Tages Gedenktage Namenstage Feste Hochfeste Direktorium Kirchenjahr Sonntag Jahreskreis Advent Fastenzeit Ostern Pfingsten Lesejahr Tagesbezeichnung'],
+      [null, 'Gottesdienstzeiten', 'clock', '', [
+        ['gottesdienste.html', 'Gottesdienstzeiten', 'Regelmäßige Termine Gottesdienste Messen Kanzleistunden Wochenplan Ferien Pausen Vesper Laudes'],
+        ['zeiten-bilder.html', 'Pläne & Aushänge', 'Gottesdienstzeiten Plan Aushang Bilder Fotos PDF Heilige Messen Innenstadtdekanat Seiten untereinander Reihenfolge']
+      ]],
+      [null, 'Wochenkalender', 'calendarWeek', '', [
+        ['wochenkalender.html', 'Wochenkalender', 'Woche Zelebrant Heilige Druck'],
+        ['heiligenkalender.html', 'Heiligenkalender & Kirchenjahr', 'Heilige des Tages Gedenktage Namenstage Feste Hochfeste Direktorium Kirchenjahr Sonntag Jahreskreis Advent Fastenzeit Ostern Pfingsten Lesejahr Tagesbezeichnung']
+      ]],
       ['runden.html', 'Runden', 'users', 'Gruppen Angebote Kreise Bibelrunde'],
-      ['kontakt.html', 'Pfarrkanzlei & Kontakt', 'phone', 'Öffnungszeiten Telefon E-Mail Adresse Straße Kanzlei'],
-      ['rundgang.html', 'Kirchenrundgang', 'image', 'Chronik Bilder Fotos Führung Geschichte'],
-      ['pgr.html', 'Pfarrgemeinderat', 'users', 'PGR Mitglieder'],
+      [null, 'Pfarrkanzlei & Kontakt', 'phone', '', [
+        ['kontakt.html', 'Öffnungszeiten & Kontaktdaten', 'Öffnungszeiten Telefon E-Mail Adresse Straße Kanzlei'],
+        ['texte.html?bereich=kontakt', 'Texte der Seite Kontakt', 'Kontakt Seite Einleitung Anliegen Anfahrt Zugang Weitere Wege Texte ändern']
+      ]],
+      [null, 'Mitbrüder & Pfarrgemeinderat', 'users', '', [
+        ['personen.html?bereich=kloster', 'Mitbrüder', 'Patres Brüder Kloster Konvent'],
+        ['pgr.html', 'Pfarrgemeinderat', 'PGR Mitglieder']
+      ]],
       ['predigten.html', 'Predigten & Ansprachen', 'quote', 'Predigt Ansprache Rede Text Foto Gottesdienst'],
-      ['texte.html?bereich=kirche', 'Texte der Seiten', 'book', 'Texte ändern Pfarrer Pfarrkanzlei Seelsorger Sakramente Taufe Trauung Wiedereintritt Geschichte Geschichtliches Führungen Preise Pfarre'],
-      ['personen.html?bereich=kloster', 'Mitbrüder', 'user', 'Patres Brüder Kloster Konvent']
+      ['rundgang.html', 'Kirchenrundgang', 'image', 'Chronik Bilder Fotos Führung Geschichte'],
+      ['texte.html?bereich=kirche', 'Texte der Seiten', 'book', 'Texte ändern Pfarrer Pfarrkanzlei Seelsorger Sakramente Taufe Trauung Wiedereintritt Geschichte Geschichtliches Führungen Preise Pfarre']
     ] },
     { label: 'Kirchenmusik', items: [
-      ['solisten.html', 'Solisten', 'mic', 'Sänger Sopran Alt Tenor Bass Foto'],
+      [null, 'Leitung, Organisten & Solisten', 'mic', '', [
+        ['personen.html?bereich=musik', 'Leitung & Organisten', 'Dirigent Chorleiter Organist Orgel Gastdirigenten'],
+        ['solisten.html', 'Solisten', 'Sänger Sopran Alt Tenor Bass Foto']
+      ]],
       ['repertoire.html', 'Repertoire & Komponisten', 'book', 'Komponisten Werke Messen Chor Lebensdaten Jahreszahlen Geburt Tod Schreibweisen Hochamt Programm Weitere Musik'],
-      ['texte.html?bereich=musik', 'Texte der Kirchenmusik', 'book', 'Texte ändern Kirchenmusik Leitung Kirchenmusikdirektor Einleitung Chor Kammerchor Orchester Orgeln Solisten Patenschaft'],
-      ['personen.html?bereich=musik', 'Leitung & Organisten', 'user', 'Dirigent Chorleiter Organist Orgel Gastdirigenten'],
-      ['paten.html', 'Paten & Ehrenpaten', 'heart', 'Patenschaft Ehrenpaten Förderer Spender'],
-      ['spenden.html', 'Spendenmöglichkeiten', 'heart', 'Patenschaft Spenden PayPal Beträge Preise Förderer Stifter'],
-      ['cds.html', 'CDs', 'disc', 'Aufnahmen Hörproben Cover'],
-      ['galerie.html', 'Galerie', 'image', 'Fotos Videos YouTube Aufnahmen Alben MP3']
+      [null, 'Paten & Spenden', 'heart', '', [
+        ['paten.html', 'Paten & Ehrenpaten', 'Patenschaft Ehrenpaten Förderer Spender'],
+        ['spenden.html', 'Spendenmöglichkeiten', 'Patenschaft Spenden PayPal Beträge Preise Förderer Stifter']
+      ]],
+      [null, 'CDs & Galerie', 'disc', '', [
+        ['cds.html', 'CDs', 'Aufnahmen Hörproben Cover'],
+        ['galerie.html', 'Galerie', 'Fotos Videos YouTube Aufnahmen Alben MP3']
+      ]],
+      ['texte.html?bereich=musik', 'Texte der Kirchenmusik', 'book', 'Texte ändern Kirchenmusik Leitung Kirchenmusikdirektor Einleitung Chor Kammerchor Orchester Orgeln Solisten Patenschaft']
     ] },
     { label: 'Pfarre Aspersdorf', items: [
-      ['personen.html?bereich=aspersdorf', 'Pfarrer & Leitung', 'user', 'Aspersdorf Pfarrmoderator Pfarrvikar Pfarrer Leitung'],
-      ['aspersdorf-gremien.html', 'Pfarrgemeinderat & Vermögensverwaltungsrat', 'users', 'Aspersdorf PGR Vermögensverwaltungsrat VWR Mitglieder Gremien'],
-      ['aspersdorf-gottesdienste.html', 'Gottesdienste & Termine', 'clock', 'Aspersdorf Gottesdienste Messen Termine Kalender Feiertage Wochentag Uhrzeit Beichte'],
-      ['aspersdorf-monatsblatt.html', 'Monatsblatt', 'calendar', 'Aspersdorf Monatsblatt Gottesdienstordnung Intention Lektoren LK KH Kommunionhelfer Ministranten Lesungen Ewiges Licht Drucken PDF Word'],
-      ['aspersdorf-wochen.html', 'Wochenblätter (PDF)', 'calendarWeek', 'Aspersdorf Woche Gottesdienste Kalender PDF Pfarrblatt hochladen'],
+      [null, 'Gottesdienste & Termine', 'clock', '', [
+        ['aspersdorf-gottesdienste.html', 'Gottesdienstzeiten', 'Aspersdorf Gottesdienstzeiten Gottesdienste Messen Wiederholungen regelmäßig Wochentag Uhrzeit Beichte'],
+        ['aspersdorf-wochenkalender.html', 'Wochenkalender', 'Aspersdorf Wochenkalender Woche Gottesdienst entfällt Ausfall durchgestrichen'],
+        ['aspersdorf-termine.html', 'Termine', 'Aspersdorf Termine Veranstaltungen Feste Ausflug Andacht Kalender Wiederholung entfällt']
+      ]],
+      [null, 'Monatsblatt', 'calendarWeek', '', [
+        ['aspersdorf-monatsblatt.html', 'Monatsblatt erstellen', 'Aspersdorf Monatsblatt Gottesdienstordnung Intention Lektoren LK KH Kommunionhelfer Ministranten Lesungen Ewiges Licht Drucken PDF Word'],
+        ['aspersdorf-wochen.html', 'Monatsblätter (PDF)', 'Aspersdorf Woche Gottesdienste Kalender PDF Pfarrblatt hochladen']
+      ]],
+      [null, 'Pfarrer & Gremien', 'users', '', [
+        ['personen.html?bereich=aspersdorf', 'Pfarrer & Leitung', 'Aspersdorf Pfarrmoderator Pfarrvikar Pfarrer Leitung'],
+        ['aspersdorf-gremien.html', 'Pfarrgemeinderat & Vermögensverwaltungsrat', 'Aspersdorf PGR Vermögensverwaltungsrat VWR Mitglieder Gremien']
+      ]],
       ['aspersdorf-friedhof.html', 'Friedhofsgebühren', 'book', 'Aspersdorf Friedhof Gebühren Gräber Tabellen Preise'],
       ['texte.html?bereich=aspersdorf', 'Texte der Seiten', 'book', 'Aspersdorf Texte ändern Leitung Pfarrgemeinderat Kirche St. Georg Glocken Ort Sakramente Taufe Trauung Wiedereintritt Dienste Friedhofsordnung Friedhofsverwaltung Pfarrfriedhof ANSTOSS']
     ] },
     { label: 'Website', items: [
-      ['startseite.html', 'Titelfotos', 'image', 'Startseite Fotos Vollbild Einstellungen'],
-      ['fotos.html', 'Fotos der Seiten', 'image', 'Fotos Bilder austauschen ersetzen Gruppenbild Mitbrüder Bildtext Seiten'],
-      ['entdecken.html', 'Das könnte Sie interessieren', 'image', 'Startseite Entdecken interessieren Karten Links Bilder Fotos Reihenfolge'],
-      ['hinweise.html', 'Wichtiger Hinweis', 'alert', 'Hinweisbanner Banner Einstellungen'],
-      ['sprueche.html', 'Zitate', 'quote', 'Sprüche Einstellungen'],
-      ['design.html', 'Kopfzeile', 'palette', 'Farben Logo Name Design Thema Titelzeile Einstellungen'],
-      ['navigation.html', 'Menü der Website', 'menu', 'Navigation Seitenleiste Bereiche ausblenden einblenden Einstellungen'],
+      [null, 'Fotos', 'image', '', [
+        ['startseite.html', 'Titelfotos', 'Startseite Fotos Vollbild Einstellungen'],
+        ['fotos.html', 'Fotos der Seiten', 'Fotos Bilder austauschen ersetzen Gruppenbild Mitbrüder Bildtext Seiten'],
+        ['entdecken.html', 'Das könnte Sie interessieren', 'Startseite Entdecken interessieren Karten Links Bilder Fotos Reihenfolge']
+      ]],
+      [null, 'Hinweis & Zitate', 'alert', '', [
+        ['hinweise.html', 'Wichtiger Hinweis', 'Hinweisbanner Banner Einstellungen'],
+        ['sprueche.html', 'Zitate', 'Sprüche Einstellungen']
+      ]],
+      ['geschichte.html', 'Geschichte', 'book', 'Zeittafel Geschichtliches Jahreszahlen Augustinerkirche Chronik'],
+      [null, 'Aussehen & Menü', 'palette', '', [
+        ['design.html', 'Kopfzeile', 'Farben Logo Name Design Thema Titelzeile Einstellungen'],
+        ['farben.html', 'Farben', 'Farbcodes HEX RGB CMYK Farbpalette Gold Blau Druck Plakat Flyer ändern Design'],
+        ['navigation.html', 'Menü der Website', 'Navigation Seitenleiste Bereiche ausblenden einblenden Einstellungen']
+      ]],
       ['woerterbuch.html', 'Wörterbuch', 'book', 'Übersetzungen Englisch Italienisch Französisch Spanisch Sprachen Texte fehlen CSV'],
       ['rechtliches.html', 'Impressum & Datenschutz', 'shield', 'Rechtliches Einstellungen']
     ] },
-    { label: 'Werkzeuge', items: [
-      ['qrcode.html', 'QR-Codes', 'qr', 'QR Code Plakat Flyer Link Barcode PNG SVG transparent Farbe Logo Download'],
-      ['plakat.html', 'Plakat Hochamt', 'image', 'Plakat Hochamt Word docx Aushang Drucken Messe Programm'],
-      ['wochenplakat.html', 'Plakat Wochenkalender', 'calendar', 'Wochenkalender Wochenplakat Aushang Plakat Woche Drucken PDF PNG Bild der Woche'],
-      ['farben.html', 'Farben', 'palette', 'Farbcodes HEX RGB CMYK Farbpalette Gold Blau Druck Plakat Flyer ändern Design']
-    ] },
     { label: 'Verwaltung', items: [
       ['zugaenge.html', 'Benutzer & Passwörter', 'key', 'Zugänge Benutzer Passwort Rollen Rechte'],
-      ['aenderungen.html', 'Protokoll', 'history', 'Änderungen Wer wann was'],
-      ['mitteilungen.html', 'Nachricht an alle', 'info', 'Mitteilungen Wartung Hinweis']
+      [null, 'Protokoll & Mitteilungen', 'history', '', [
+        ['aenderungen.html', 'Protokoll', 'Änderungen Wer wann was'],
+        ['mitteilungen.html', 'Nachricht an alle', 'Mitteilungen Wartung Hinweis']
+      ]]
     ] }
   ];
-  /* Nur das zeigen, was die angemeldete Person bearbeiten darf */
-  function allowedNav() {
-    const ok = (href) => {
-      const [page, query] = href.split('?');
-      if (page === 'personen.html') return can(personenKey(new URLSearchParams(query).get('bereich')));
-      if (page === 'texte.html') return can(texteKey(new URLSearchParams(query).get('bereich')));
-      if (page === 'zugaenge.html') return isAdmin();
-      if (page === 'aenderungen.html' || page === 'mitteilungen.html') return isDev();
-      return allowed(rightOfPage(page));
-    };
-    return NAV.map((g) => ({ ...g, items: g.items.filter(([href]) => ok(href)) })).filter((g) => g.items.length);
+  /* Darf die angemeldete Person die Seite bearbeiten? */
+  function navOk(href) {
+    const [page, query] = href.split('?');
+    if (page === 'personen.html') return can(personenKey(new URLSearchParams(query).get('bereich')));
+    if (page === 'texte.html') return can(texteKey(new URLSearchParams(query).get('bereich')));
+    if (page === 'zugaenge.html') return isAdmin();
+    if (page === 'aenderungen.html' || page === 'mitteilungen.html') return isDev();
+    return allowed(rightOfPage(page));
   }
+  /* Nur das zeigen, was die angemeldete Person bearbeiten darf. Ergebnis je Eintrag:
+     { href, label, ico, keys, subs } (subs: erlaubte Unterseiten, mind. zwei, sonst leer).
+     Bleibt von einem zusammengefassten Eintrag nur eine Seite, steht diese mit eigenem Namen da. */
+  function allowedNav() {
+    return NAV.map((g) => ({
+      ...g,
+      items: g.items.map(([href, label, ico, keys, subs]) => {
+        if (!subs) return navOk(href) ? { href, label, ico, keys: keys || '', subs: [] } : null;
+        const ok = subs.filter(([h]) => navOk(h)).map(([h, l, k]) => ({ href: h, label: l, keys: k || '' }));
+        if (!ok.length) return null;
+        if (ok.length === 1) return { href: ok[0].href, label: ok[0].label, ico, keys: ok[0].keys, subs: [] };
+        return { href: ok[0].href, label, ico, keys: ok.map((x) => `${x.label} ${x.keys}`).join(' '), subs: ok };
+      }).filter(Boolean)
+    })).filter((g) => g.items.length);
+  }
+  /* Alle erlaubten Adressen (auch die Unterseiten) */
+  const allowedHrefList = () => allowedNav().flatMap((g) => g.items.flatMap((x) => (x.subs.length ? x.subs.map((sb) => sb.href) : [x.href])));
+  /* Gehoert die aktuelle Seite zu diesem Eintrag? */
+  const itemHere = (x) => (x.subs.length ? x.subs.some((sb) => isHere(sb.href)) : isHere(x.href));
   /* Bereich der Personen-Seite: Mitbrueder (Kloster) oder Kirchenmusik */
   function personenBereich() {
     const q = new URLSearchParams(location.search);
@@ -2266,7 +2326,7 @@
   }
   /* Texte der Seiten: Recht je Bereich (Augustinerkirche oder Aspersdorf) */
   function texteKey(bereich) {
-    return bereich === 'aspersdorf' ? 'asp-texte' : bereich === 'musik' ? 'musik-texte' : 'texte';
+    return bereich === 'aspersdorf' ? 'asp-texte' : bereich === 'musik' ? 'musik-texte' : bereich === 'kontakt' ? 'kontakt' : 'texte';
   }
   /* Ist ein Eintrag (Adresse mit optionalem ?bereich=) die aktuelle Seite? */
   function isHere(href) {
@@ -2316,8 +2376,9 @@
         '</div>' +
         '<nav class="adm-side-nav" aria-label="Verwaltung">' +
           nav.map((g) => `<div class="adm-side-group">${g.label ? `<h2 class="adm-side-h">${esc(g.label)}</h2>` : ''}<ul>` +
-            g.items.map(([href, label, ico, keys]) =>
-              `<li><a href="${href}" data-keys="${esc(keys || '')}"${isHere(href) ? ' aria-current="page"' : ''}>${icon(ico)}<span>${esc(label)}</span></a></li>`).join('') +
+            g.items.map((x) =>
+              `<li><a href="${esc(x.href)}" data-keys="${esc(x.keys)}"${x.subs.length ? ` data-subs="${esc(JSON.stringify(x.subs.map((sb) => [sb.href, sb.label, sb.keys])))}"` : ''}` +
+              `${itemHere(x) ? ' aria-current="page"' : ''}>${icon(x.ico)}<span>${esc(x.label)}</span></a></li>`).join('') +
             '</ul></div>').join('') +
           '<div class="adm-side-hits" id="adm-side-hits" hidden></div>' +
           '<p class="adm-side-none" id="adm-side-none" hidden>Nichts gefunden.</p>' +
@@ -2345,7 +2406,23 @@
       head.setAttribute('role', 'region');
       head.setAttribute('aria-label', h1.textContent.trim());
     }
+    mountTabs(nav);
     wireSide();
+  }
+
+  /* Untermenue (Reiter) unter der Ueberschrift: bei zusammengefassten Eintraegen
+     zu den anderen Seiten desselben Eintrags wechseln */
+  function mountTabs(nav) {
+    const head = d.querySelector('.adm-head');
+    const item = nav.flatMap((g) => g.items).find((x) => x.subs.length && itemHere(x));
+    if (!head || !item) return;
+    const bar = d.createElement('nav');
+    bar.className = 'adm-tabs';
+    bar.setAttribute('aria-label', item.label);
+    bar.innerHTML = `<div class="adm-tabs-in"><ul>` +
+      item.subs.map((sb) => `<li><a href="${esc(sb.href)}"${isHere(sb.href) ? ' aria-current="page"' : ''}>${esc(sb.label)}</a></li>`).join('') +
+      '</ul></div>';
+    head.appendChild(bar);
   }
 
   function wireSide() {
@@ -2449,9 +2526,30 @@
         let n = 0;
         g.querySelectorAll('li').forEach((li) => {
           const a = li.querySelector('a');
-          const hay = normSearch(`${a.textContent} ${a.dataset.keys} ${h ? h.textContent : ''}`);
+          const name = a.querySelector('span').textContent;
+          const hay = normSearch(`${name} ${a.dataset.keys} ${h ? h.textContent : ''}`);
           li.hidden = !words.every((x) => hay.includes(x));
           if (!li.hidden) n++;
+          /* Zusammengefasster Eintrag: direkt zur passenden Unterseite und diese nennen */
+          if (a.dataset.subs) {
+            const subs = JSON.parse(a.dataset.subs);
+            /* Zuerst eine Unterseite, die schon mit eigenem Namen und Suchwoertern passt */
+            const fits = (extra) => subs.find(([, l, k]) => {
+              const sh = normSearch(`${l} ${k} ${extra}`);
+              return words.every((x) => sh.includes(x));
+            });
+            const hit = words.length && !li.hidden && (fits('') || fits(`${name} ${h ? h.textContent : ''}`));
+            a.setAttribute('href', (hit || subs[0])[0]);
+            let sm = a.querySelector('small');
+            if (hit && hit[1] !== name) {
+              if (!sm) { sm = d.createElement('small'); a.appendChild(sm); }
+              sm.textContent = hit[1];
+              a.classList.add('adm-sub-hit');
+            } else if (sm) {
+              sm.remove();
+              a.classList.remove('adm-sub-hit');
+            }
+          }
         });
         g.hidden = !n;
         any += n;
@@ -2468,7 +2566,7 @@
     let index = null;
     let seq = 0;
     const hitBox = $('adm-side-hits');
-    const allowedHrefs = new Set(allowedNav().flatMap((g) => g.items.map(([href]) => href)));
+    const allowedHrefs = new Set(allowedHrefList());
     const csvObjects = (text) => {
       const rows = HD.parseCSV(text);
       const head = (rows[0] || []).map((c) => String(c).replace(/^﻿/, '').trim());
@@ -2774,7 +2872,9 @@
     const { selectionStart: a, selectionEnd: b, value } = ta;
     const sel = value.slice(a, b);
     ta.focus();
-    if (LINKS[kind]) {
+    if (kind === 'br') {
+      ta.setRangeText('[br]', a, b, 'end');
+    } else if (LINKS[kind]) {
       const [prefix, holder, isAddr] = LINKS[kind];
       const label = sel.trim();
       /* Ist die Auswahl selbst schon Adresse bzw. Nummer, wird sie gleich zum Link */
@@ -2829,6 +2929,7 @@
       `<button type="button" class="fmt-btn fmt-wide" data-fmt="link" title="Link einfügen: markierten Text mit einer Adresse verknüpfen">${icon('link')}Link</button>` +
       `<button type="button" class="fmt-btn fmt-wide" data-fmt="mail" title="E-Mail-Link: markierten Text (oder die markierte Adresse) zum Anschreiben verknüpfen">${icon('mail')}E-Mail</button>` +
       `<button type="button" class="fmt-btn fmt-wide" data-fmt="tel" title="Telefon-Link: markierten Text (oder die markierte Nummer) zum Anrufen verknüpfen">${icon('phone')}Telefon</button>` +
+      '<button type="button" class="fmt-btn fmt-wide" data-fmt="br" title="Neue Zeile im selben Absatz, ohne Abstand (Umschalt+Enter). Im Feld steht dafür [br]">Neue Zeile</button>' +
       '<button type="button" class="fmt-btn fmt-wide" data-fmt="clear" title="Formatierung des markierten Texts entfernen">Formatierung entfernen</button>';
     ta.before(bar);
   }
@@ -2846,6 +2947,11 @@
   d.addEventListener('mousedown', (ev) => { if (ev.target.closest('.fmt-btn')) ev.preventDefault(); });
   d.addEventListener('keydown', (ev) => {
     const ta = ev.target;
+    if (ev.key === 'Enter' && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ta.matches && ta.matches('textarea[data-fmt]')) {
+      ev.preventDefault();
+      applyFormat(ta, 'br');
+      return;
+    }
     if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey || !ta.matches || !ta.matches('textarea[data-fmt]')) return;
     const kind = FORMAT_KEYS[ev.key.toLowerCase()];
     if (!kind) return;
@@ -2950,9 +3056,9 @@
     ...['archiv', 'aspersdorf', 'augustiner', 'augustinerkirche', 'chronik', 'datenschutz', 'gottesdienste', 'hochamt', 'impressum',
       'kalender', 'kontakt', 'musik', 'orgel-reil', 'orgel-rieger', 'pfarre', 'predigten', 'sakramente'].map((n) => `pages/${n}.html`),
     ...['bibelpur', 'fensterblick', 'fusswallfahrt', 'glaube-konkret', 'ministranten', 'oekumenekreis', 'runde', 'senioren'].map((n) => `pages/runden/${n}.html`),
-    ...['aspersdorf-wochen.json', 'aspersdorf-gottesdienste.json', 'texte.json', 'cds.json', 'friedhof.json', 'galerie.json', 'gottesdienste.json', 'hinweise.json', 'hochaemter.csv', 'kontakt.json',
+    ...['aspersdorf-wochen.json', 'aspersdorf-gottesdienste.json', 'aspersdorf-termine.json', 'aspersdorf-wochenkalender.json', 'zeiten-bilder.json', 'texte.json', 'cds.json', 'friedhof.json', 'galerie.json', 'gottesdienste.json', 'hinweise.json', 'hochaemter.csv', 'kontakt.json',
       'navigation.json', 'news.csv', 'paten.json', 'personen.json', 'pgr-aspersdorf.json', 'pgr.json', 'rechtliches.json', 'repertoire.json', 'runden.json',
-      'rundgang.json', 'solisten.json', 'sprueche.json', 'startseite-aspersdorf.json', 'startseite-augustiner.json', 'startseite-augustinerkirche.json',
+      'rundgang.json', 'solisten.json', 'sprueche.json', 'geschichte.json', 'startseite-aspersdorf.json', 'startseite-augustiner.json', 'startseite-augustinerkirche.json',
       'startseite-kirchenmusik.json', 'startseite.json', 'entdecken.json', 'fotos.json', 'termine.json', 'themen.json', 'wochenkalender.json', 'heiligenkalender.json',
       'hochamt-fotos.json', 'news-fotos.json', 'news-videos.json', 'predigten.json', 'seite-augustiner.json', 'seite-aspersdorf.json'].map((n) => `data/${n}`)
   ];
@@ -3062,6 +3168,44 @@
   }
   const media = { remove: removeMedia, variantsOf, OWN_DIR };
 
+  /* Seiten dieser Website, auf die ein Termin im Kalender verlinken kann (Pfad ab der Startseite) */
+  const SEITEN = [
+    ['Gottesdienste & Kirchenmusik', [
+      ['pages/gottesdienste.html', 'Gottesdienste'],
+      ['pages/musik.html', 'Kirchenmusik'],
+      ['pages/musik.html#p-chor', 'Chor von St. Augustin'],
+      ['pages/musik.html#p-kammerchor', 'Kammerchor von St. Augustin'],
+      ['pages/orgel-rieger.html', 'Die Rieger-Orgel'],
+      ['pages/orgel-reil.html', 'Die Reil-Orgel'],
+      ['pages/sakramente.html', 'Sakramente'],
+      ['pages/predigten.html', 'Predigten']
+    ]],
+    ['Runden', [
+      ['pages/runden/runde.html', 'Runden in St. Augustin (Übersicht)'],
+      ['pages/runden/bibelpur.html', 'Bibelpur'],
+      ['pages/runden/fensterblick.html', 'Fensterblick'],
+      ['pages/runden/fusswallfahrt.html', 'Augustiner-Fußwallfahrt'],
+      ['pages/runden/glaube-konkret.html', 'Glaube konkret'],
+      ['pages/runden/ministranten.html', 'Ministranten'],
+      ['pages/runden/oekumenekreis.html', 'Ökumenekreis Innere Stadt'],
+      ['pages/runden/senioren.html', 'Senioren in St. Augustin']
+    ]],
+    ['Kirche & Pfarre', [
+      ['pages/augustinerkirche.html', 'Augustinerkirche'],
+      ['pages/augustiner.html', 'Die Augustiner'],
+      ['pages/pfarre.html', 'Pfarre'],
+      ['pages/chronik.html', 'Chronik'],
+      ['pages/kalender.html', 'Kalender'],
+      ['pages/kontakt.html', 'Kontakt'],
+      ['pages/aspersdorf.html', 'Pfarre Aspersdorf']
+    ]]
+  ];
+  const seiteBekannt = (v) => SEITEN.some(([, list]) => list.some(([p]) => p === v));
+  /* Optionen für ein Auswahlfeld "Seite verlinken"; extra: weitere Optionen am Ende, z. B. "andere Adresse" */
+  const seitenOptions = (leer = '– keine –', extra = '') => `<option value="">${esc(leer)}</option>` +
+    SEITEN.map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(([p, n]) => `<option value="${esc(p)}">${esc(n)}</option>`).join('')}</optgroup>`).join('') + extra;
+  const seiten = { list: SEITEN, options: seitenOptions, bekannt: seiteBekannt };
+
   w.Admin = {
     HD, $, esc, icon, ready,
     start: (fn) => starters.push(fn),
@@ -3073,7 +3217,7 @@
     pwLevel, pwProblem, suggestPassword, MIN_PW, ACCOUNTS,
     /* Dateien */
     folder, readText, readJSON, markUnreadable, fetchText, saveFile, saveJSON, discardFile, media, hasUnsaved, imageUrl, fileName, dirName, stableFile, stableImage: stableFile, focusPos: HD.focusPos,
-    credits,
+    credits, seiten,
     /* Oberflaeche */
     toast, confirmBox, choiceBox, passwordBox, openDialog, requestClose, setError, showErrors, clearErrors, snapshot,
     noticeHTML, noticeActive, showNotices,

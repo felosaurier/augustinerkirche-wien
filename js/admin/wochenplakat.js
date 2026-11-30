@@ -76,7 +76,7 @@
     const m = /^(.*?) \((.*)\)$/.exec(title);
     if (m) { title = m[1]; paren = m[2]; }
     let place = d.ort || '';
-    let note = d.hinweis || '';
+    let note = d.hinweis || String(it.text || '').replace(/\s+/g, ' ').trim();
     /* "bis 12:00 Uhr, Eingang: …" (Kanzleistunden): "bis …" steht darunter, der Rest rechts beim Ort */
     let bisZeile = '';
     const bis = /^(bis [^,]+?)(?:,\s*(.+))?$/i.exec(note);
@@ -91,6 +91,7 @@
       title = title.toUpperCase();
       if (!place) place = 'Augustinerkirche';
     }
+    if (d.intention) note = [note, `für ${String(d.intention).replace(/^für\s+/i, '')}`].filter(Boolean).join(' · ');
     const red = dayRed && (it.group === 'hochamt' || it.group === 'gottesdienst');
     return { time: timeText(it), title, paren, zel: zelKurz(d.zelebrant || ''), bis: bisZeile, musik: d.musik || '', note, place, red };
   }
@@ -114,7 +115,9 @@
       out.push({
         date: dt, dow, wd: WD[dow], red: dow === 0,
         info: inf ? [inf.tag, ...inf.heilige].filter(Boolean) : [],
-        items: items.filter((it) => it.date === iso && !it.hidden && !it.cancelled && !it.nurMonat).map((it) => itemData(it, dow === 0 || dow === 6))
+        /* mehrere Termine "anschl." an denselben Termin: nur beim ersten steht "anschl." */
+        items: items.filter((it) => it.date === iso && !it.hidden && !it.cancelled && !it.nurMonat)
+          .map((it, k, arr) => itemData(k > 0 && it.label && !it.time && arr[k - 1].label === it.label && arr[k - 1].sort === it.sort ? { ...it, label: '' } : it, dow === 0 || dow === 6))
       });
     }
     return out;

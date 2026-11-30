@@ -30,10 +30,10 @@ NAV = re.compile(r'<nav aria-label="(?:Hauptnavigation|Main navigation|Navigazio
 FOOT = re.compile(r'<footer>.*?</footer>', re.S)
 
 # Seiten mit eigenem Ziel fuer "Kontakt" in der Fusszeile (Pfad mit / ab Projektordner)
-KONTAKT = {'pages/aspersdorf.html': 'aspersdorf.html#p-leitung'}
+KONTAKT = {'pages/aspersdorf.html': 'aspersdorf.html#p-leitung', 'pages/aspersdorf-kalender.html': 'aspersdorf.html#p-leitung'}
 
 # Seiten mit eigener Titelzeile (Vorlage in tools/vorlagen/)
-EIGENE_NAV = {'pages/aspersdorf.html': 'nav-aspersdorf.html', 'index.html': 'nav-start.html', 'pages/musik.html': 'nav-musik.html'}
+EIGENE_NAV = {'pages/aspersdorf.html': 'nav-aspersdorf.html', 'pages/aspersdorf-kalender.html': 'nav-aspersdorf.html', 'index.html': 'nav-start.html', 'pages/musik.html': 'nav-musik.html'}
 
 # Ziel des Logos: immer die Startseite der Website (index.html bzw. index.<sprache>.html)
 
@@ -73,7 +73,7 @@ def flaggen(rel, r):
 
 
 def seiten():
-    liste = [ROOT / 'index.html'] + sorted(ROOT.glob('??/index.html')) + sorted((ROOT / 'pages').glob('*.html')) + sorted((ROOT / 'pages' / 'runden').glob('*.html'))
+    liste = [ROOT / 'index.html', ROOT / '404.html'] + sorted(ROOT.glob('??/index.html')) + sorted((ROOT / 'pages').glob('*.html')) + sorted((ROOT / 'pages' / 'runden').glob('*.html'))
     for l, _, _ in SPRACHEN[1:]:
         liste += sorted((ROOT / l / 'pages').glob('*.html'))
     return [p for p in liste if NAV.search(p.read_text(encoding='utf-8'))]
@@ -81,6 +81,9 @@ def seiten():
 
 def wege(p):
     rel = p.relative_to(ROOT).as_posix()
+    # 404.html liefert der Webserver unter jeder unbekannten Adresse aus: Wege ab der Wurzel
+    if rel == '404.html':
+        return rel, '/', '/pages/'
     tiefe = rel.count('/')
     r = '../' * tiefe
     pg = 'pages/' if tiefe == 0 else ('' if tiefe == 1 else '../')

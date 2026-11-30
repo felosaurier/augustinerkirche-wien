@@ -11,7 +11,7 @@
   /* Alte Adressen: Die Reiter zu Augustinus und Orden liegen jetzt auf augustiner.html */
   if (/\/chronik\.html$/.test(location.pathname) &&
       /^#p-(augustinus|regel|regel-geist|spiritualitaet|forschung|orden|ordensgeschichte|ordensheilige|bedeutende|berufung|vikariat|wien|links)$/.test(location.hash)) {
-    const id = location.hash.replace(/^#p-(regel-geist)$/, '#p-regel').replace(/^#p-ordensgeschichte$/, '#p-orden');
+    const id = location.hash.replace(/^#p-ordensgeschichte$/, '#p-orden');
     location.replace(location.pathname.replace('chronik.html', 'augustiner.html') + id);
     return;
   }
@@ -33,7 +33,7 @@
 
   /* ---------- Dropdown-Menues (Event-Delegation) ---------- */
   function closeAllDropdowns() {
-    for (const item of qsa('.nav-item.open')) item.classList.remove('open');
+    for (const item of qsa('.nav-item.open')) { item.classList.remove('open'); delete item.dataset.hover; }
     for (const btn of qsa('.nav-btn[aria-expanded="true"]')) btn.setAttribute('aria-expanded', 'false');
   }
 
@@ -139,9 +139,40 @@
         toTitleTop();
         return;
       }
-      const wasOpen = item.classList.contains('open');
+      /* Per Hover geoeffnet: der Klick laesst das Menue offen (statt es gleich wieder zu schliessen) */
+      const wasOpen = item.classList.contains('open') && !item.dataset.hover;
       closeAllDropdowns();
       if (!wasOpen) openDropdown(item);
+    });
+
+    /* Maus: Menue klappt schon beim Darueberfahren auf (nur mit Maus/Trackpad und Desktop-Navigation;
+       Touch und Handy-Menue bleiben beim Antippen) */
+    const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    let hoverTimer = 0;
+    const clearHover = () => { clearTimeout(hoverTimer); hoverTimer = 0; };
+    nav.addEventListener('mouseover', (e) => {
+      if (!hoverQuery.matches || mobileNavQuery.matches) return;
+      const item = e.target.closest('.nav-item');
+      if (!item || !qs('.nav-btn', item) || !qs('.mega', item)) return;
+      clearHover();
+      if (item.classList.contains('open')) return;
+      /* Wechsel zwischen Menues sofort, erstes Aufklappen mit kurzer Verzoegerung gegen Zufallstreffer */
+      const open = () => {
+        closeAllDropdowns();
+        openDropdown(item);
+        item.dataset.hover = '1';
+      };
+      if (qs('.nav-item.open')) open(); else hoverTimer = setTimeout(open, 90);
+    });
+    nav.addEventListener('mouseout', (e) => {
+      if (!hoverQuery.matches || mobileNavQuery.matches) return;
+      const item = e.target.closest('.nav-item');
+      if (!item || item.contains(e.relatedTarget)) return;
+      clearHover();
+      if (!item.dataset.hover) return;
+      hoverTimer = setTimeout(() => {
+        if (item.classList.contains('open') && item.dataset.hover) closeAllDropdowns();
+      }, 220);
     });
 
     window.addEventListener('resize', () => {
@@ -774,7 +805,19 @@
     applyCredits();
     if (heroCredit) heroCredit();
     let queued = false;
-    new MutationObserver(() => {
+    new MutationObserver((muts) => {
+      /* Ein Foto bekommt nachtraeglich ein anderes Bild (Fotos der Seiten, inhalte.js): Nachweis neu bestimmen */
+      for (const m of muts) {
+        const img = m.type === 'attributes' && m.target.tagName === 'IMG' ? m.target : null;
+        if (!img) continue;
+        const wrap = img.closest('.bn-wrap');
+        const text = img.dataset.credit || creditFor(img.getAttribute('src'));
+        const small = wrap ? wrap.querySelector(':scope > .bn') : null;
+        if (small && text) small.textContent = text;
+        else if (small) small.remove();
+        else if (wrap && text) wrap.append(creditEl(text));
+        else if (!wrap) delete img.dataset.bn;
+      }
       if (queued) return;
       queued = true;
       /* Zeitgeber statt requestAnimationFrame: laeuft auch in Hintergrund-Tabs */
@@ -782,7 +825,7 @@
         queued = false;
         applyCredits();
       }, 40);
-    }).observe(document.body, { childList: true, subtree: true });
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
   }
 
   /* ---------- Titelbilder (Vollbild-Start der Hauptseiten) ----------
@@ -1333,7 +1376,7 @@
       f.src = box.dataset.map;
       f.title = T('Karte: Augustinerstraße 3, 1010 Wien');
       f.loading = 'lazy';
-      f.referrerPolicy = 'no-referrer-when-downgrade';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
       f.allowFullscreen = true;
       b.replaceWith(f);
     });
@@ -1451,52 +1494,191 @@
     }
   }
 
-  /* ---------- Hell / Dunkel ----------
-     Schalter oben beim X des mobilen Menues; die Wahl merkt sich der Browser (js/gemeinsam/thema.js setzt sie
-     beim Laden). Ohne Wahl folgt die Seite der Einstellung des Geraets. */
-  let modusLabel = () => {};
-  function initModus() {
-    const html = document.documentElement;
-    const dark = () => (html.dataset.theme ? html.dataset.theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches);
-    const label = () => {
-      const text = dark() ? T('Heller Modus') : T('Dunkler Modus');
-      for (const b of qsa('[data-modus]')) {
-        if (b.classList.contains('modus-btn')) {
-          b.setAttribute('aria-label', T('{modus} einschalten', { modus: text }));
-          b.title = text;
-        } else b.textContent = text;
-      }
-    };
-    /* Oben beim X des mobilen Menues (nur sichtbar, solange das Menue offen ist) */
-    const knopf = '<button type="button" class="modus-btn" data-modus>' +
-      '<svg class="m-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>' +
-      '<svg class="m-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>';
-    const burger = qs('#hamburger');
-    if (burger && !qs('.modus-btn')) burger.insertAdjacentHTML('beforebegin', knopf);
-    document.addEventListener('click', (ev) => {
-      if (!ev.target.closest('[data-modus]')) return;
-      const next = dark() ? 'light' : 'dark';
-      html.dataset.theme = next;
-      try { window.localStorage.setItem('aug-modus', next); } catch { /* wird nicht gemerkt */ }
-      label();
-    });
-    label();
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
-    modusLabel = label;
-  }
-
-  /* ---------- Als App installierbar, Offline-Seite ----------
-     sw.js (Wurzel der Website) haelt nur ein paar Dateien bereit; ohne Netz erscheint offline.html. */
+  /* ---------- Als App installierbar, Offline-Seite, Hinweis zum Installieren ----------
+     sw.js (Wurzel der Website) haelt nur ein paar Dateien bereit; ohne Netz erscheint offline.html.
+     Hinweis "Augustinerkirche als App": eine Karte mit App-Symbol, die von unten hereingleitet (css/style.css,
+     .app-sheet). Von selbst nur auf der Startseite (alle Sprachen), auf Handy und Tablet, erst ab dem zweiten
+     Besuch, nie in der installierten App und nicht, solange der Cookie-Hinweis offen ist. Beim Scrollen gleitet sie
+     wieder hinaus und kommt in dieser Sitzung nicht wieder. Weggeklickt (X, Escape) oder den Dialog des Browsers
+     abgelehnt: bleibt dauerhaft weg (Browser-Speicher, APP_KEY).
+       - Chrome, Edge, Samsung Internet (Android): Knopf "Installieren" oeffnet den Dialog des Browsers (beforeinstallprompt)
+       - iPhone, Safari: Anleitung mit Pfeil auf den Knopf in der Leiste von Safari: bis iOS 18 "Teilen" unten in der
+         Mitte, ab iOS 26 "Mehr" (drei Punkte) unten rechts, darin "Teilen"
+       - iPad und andere Browser auf iOS: Anleitung ohne Pfeil ("Teilen" liegt dort oben, die Karte unten)
+       - Firefox und Safari am Mac: kein Hinweis
+     Ausserdem steht "Als App installieren" in der Fusszeile, sobald es auf dem Geraet geht (auch am Desktop und
+     nach dem Wegklicken); dort oeffnet es den Dialog bzw. die Karte. */
+  const APP_KEY = 'aug-app';
   function initApp() {
-    if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register(`${siteRoot}sw.js`, { scope: siteRoot }).catch(() => { /* ohne Installation geht alles weiter */ });
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register(`${siteRoot}sw.js`, { scope: siteRoot }).catch(() => { /* ohne Installation geht alles weiter */ });
+      });
+    }
+    if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return;
+
+    let stand = {};
+    try { stand = JSON.parse(window.localStorage.getItem(APP_KEY)) || {}; } catch { /* ohne Speicher: jeder Besuch ist der erste */ }
+    const merken = () => {
+      try { window.localStorage.setItem(APP_KEY, JSON.stringify(stand)); } catch { /* wird nicht gemerkt */ }
+    };
+    /* Besuche zaehlen: einmal je Sitzung des Browsers */
+    try {
+      if (!window.sessionStorage.getItem(APP_KEY)) {
+        window.sessionStorage.setItem(APP_KEY, '1');
+        stand.besuche = (Number(stand.besuche) || 0) + 1;
+        merken();
+      }
+    } catch { /* ohne Speicher kein Zaehler */ }
+
+    const ua = navigator.userAgent;
+    const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const ios = ipad || /iPhone|iPod/.test(ua);
+    const safari = ios && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+    const safariVersion = Number((/Version\/(\d+)/.exec(ua) || [])[1]) || 0;
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    let dialog = null;
+    let karte = null;
+    let link = null;
+
+    const schliessen = () => {
+      const k = karte;
+      if (!k) return;
+      karte = null;
+      k.classList.remove('offen');
+      const entfernen = () => k.remove();
+      k.addEventListener('transitionend', entfernen, { once: true });
+      window.setTimeout(entfernen, 700);
+    };
+    const nichtMehr = () => {
+      stand.weg = true;
+      merken();
+      schliessen();
+    };
+    const installieren = async () => {
+      if (!dialog) return;
+      const d = dialog;
+      dialog = null;
+      if (link) link.hidden = true;
+      d.prompt();
+      const { outcome } = await d.userChoice.catch(() => ({ outcome: 'dismissed' }));
+      /* abgelehnt: nicht noch einmal fragen */
+      if (outcome === 'accepted') schliessen(); else nichtMehr();
+    };
+    /* Anleitung fuer iOS: Text und Richtung des Pfeils */
+    const anleitung = () => {
+      const taste = (inhalt) => `<strong class="app-sheet-key">${inhalt}</strong>`;
+      const svg = (pfad) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${pfad}</svg>`;
+      const teilen = taste(svg('<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>') + escHTML(T('Teilen')));
+      const home = taste(escHTML(T('Zum Home-Bildschirm')));
+      const mehr = taste(svg('<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>') +
+        `<span class="visually-hidden">${escHTML(T('Mehr'))}</span>`);
+      const fill = (t) => escHTML(T(t)).replace('{teilen}', teilen).replace('{home}', home).replace('{mehr}', mehr);
+      if (!safari) return { text: fill('Auf {teilen} tippen, dann {home} wählen.'), pfeil: '' };
+      if (ipad) return { text: fill('Oben auf {teilen} tippen, dann {home} wählen.'), pfeil: '' };
+      if (safariVersion >= 26) return { text: fill('Unten auf {mehr} tippen, dann {teilen} und {home} wählen.'), pfeil: 'rechts' };
+      return { text: fill('Unten auf {teilen} tippen, dann {home} wählen.'), pfeil: 'mitte' };
+    };
+    const zeigen = () => {
+      if (karte) return;
+      const mitDialog = !!dialog;
+      const { text, pfeil } = mitDialog
+        ? { text: escHTML(T('Gottesdienste, Termine und Neuigkeiten mit einem Fingertipp vom Startbildschirm aus.')), pfeil: '' }
+        : anleitung();
+      karte = document.createElement('div');
+      karte.className = `app-sheet${pfeil ? ` pfeil-${pfeil}` : ''}`;
+      karte.setAttribute('role', 'dialog');
+      karte.setAttribute('aria-labelledby', 'app-sheet-t');
+      karte.setAttribute('aria-describedby', 'app-sheet-x');
+      karte.innerHTML = '<div class="app-sheet-box">' +
+          `<img class="app-sheet-icon" src="${siteRoot}assets/app/icon-192.png" alt="" width="56" height="56"/>` +
+          `<div class="app-sheet-body"><p class="app-sheet-t" id="app-sheet-t">${escHTML(T('Augustinerkirche als App'))}</p>` +
+          `<p class="app-sheet-x" id="app-sheet-x">${text}</p></div>` +
+          `<button type="button" class="app-sheet-zu" aria-label="${escHTML(T('Schließen'))}">` +
+          '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+          (mitDialog ? '<button type="button" class="btn btn-gold app-sheet-los" data-app-install>' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M5 17v3h14v-3"/></svg>' +
+            `${escHTML(T('Installieren'))}</button>` : '') +
+        '</div>' +
+        (pfeil ? '<span class="app-sheet-pfeil" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 4v15M6 13l6 6 6-6"/></svg></span>' : '');
+      document.body.append(karte);
+      karte.addEventListener('click', (e) => {
+        if (e.target.closest('[data-app-install]')) installieren();
+        else if (e.target.closest('.app-sheet-zu')) nichtMehr();
+      });
+      /* erst zeichnen, dann hereingleiten lassen */
+      karte.getBoundingClientRect();
+      karte.classList.add('offen');
+    };
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && karte && !e.defaultPrevented) nichtMehr();
     });
+    /* Von selbst: kurz nach dem Laden, nicht zugleich mit dem Cookie-Hinweis */
+    const startseite = document.documentElement.dataset.thema === 'startseite';
+    const gezeigt = () => {
+      try { return window.sessionStorage.getItem(`${APP_KEY}-gezeigt`) === '1'; } catch { return false; }
+    };
+    const vorschlagen = () => {
+      if (!startseite || !touch || stand.weg || gezeigt() || (Number(stand.besuche) || 0) < 2) return;
+      window.setTimeout(() => {
+        if (karte || qs('.cc') || !(dialog || ios)) return;
+        zeigen();
+        try { window.sessionStorage.setItem(`${APP_KEY}-gezeigt`, '1'); } catch { /* dann ggf. beim naechsten Laden wieder */ }
+        /* beim Scrollen wieder hinaus (nur diese von selbst gezeigte Karte, nicht die aus der Fusszeile) */
+        const k = karte;
+        const start = window.scrollY;
+        const scroll = () => {
+          if (Math.abs(window.scrollY - start) < 60) return;
+          window.removeEventListener('scroll', scroll);
+          if (karte === k) schliessen();
+        };
+        window.addEventListener('scroll', scroll, { passive: true });
+      }, 1200);
+    };
+    /* Fusszeile: "Als App installieren" */
+    const fussLink = () => {
+      const links = qs('footer .f-links');
+      if (link || !links) return;
+      link = document.createElement('button');
+      link.type = 'button';
+      link.className = 'f-app';
+      link.textContent = T('Als App installieren');
+      links.append(link);
+      link.addEventListener('click', () => {
+        if (dialog) installieren();
+        else zeigen();
+      });
+    };
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      /* statt der Leiste des Browsers die eigene, ruhigere Karte */
+      e.preventDefault();
+      const erstes = !dialog && !link;
+      dialog = e;
+      fussLink();
+      if (link) link.hidden = false;
+      if (erstes) vorschlagen();
+    });
+    window.addEventListener('appinstalled', () => {
+      dialog = null;
+      nichtMehr();
+      if (link) link.hidden = true;
+    });
+    if (ios) {
+      fussLink();
+      vorschlagen();
+    }
   }
 
   /* ---------- Init ---------- */
   /* Sprachwahl (Flaggen): bei derselben Seite in der anderen Sprache den Bereich (#…) mitnehmen */
   function initSprachen() {
+    /* Eigene Wahl merken: danach leitet die deutsche Startseite nicht mehr nach der Sprache des Geraets um (thema.js) */
+    for (const a of qsa('.nav-lang-menu a[hreflang]')) {
+      a.addEventListener('click', () => {
+        try { window.localStorage.setItem('aug-sprache', a.hreflang); } catch { /* wird nicht gemerkt */ }
+      });
+    }
     /* Dieselbe Seite in der anderen Sprache: Abschnitt (#…) und Termin (?id=…) bleiben erhalten */
     for (const a of qsa('.nav-lang a[data-gleich]')) {
       a.addEventListener('click', () => {
@@ -1506,15 +1688,16 @@
     }
     /* Passt die Kopfzeile nicht in die Breite (langer Name neben dem Logo, laengere Menuepunkte
        auf Englisch oder Italienisch), weichen zuerst Unterstuetzen/Kontakt, dann der Knopf
-       Gottesdienste; die Sprachwahl bleibt immer sichtbar */
+       Gottesdienste, zuletzt der Knopf Kalender; die Sprachwahl bleibt immer sichtbar */
     const rechts = qs('.nav-right');
     const kopf = rechts && rechts.closest('nav');
     if (kopf) {
       const zuBreit = () => kopf.scrollWidth > kopf.clientWidth + 1;
       const pruefen = () => {
-        kopf.classList.remove('nav-eng', 'nav-enger');
+        kopf.classList.remove('nav-eng', 'nav-enger', 'nav-engst');
         if (zuBreit()) kopf.classList.add('nav-eng');
         if (zuBreit()) kopf.classList.add('nav-enger');
+        if (zuBreit()) kopf.classList.add('nav-engst');
       };
       pruefen();
       if ('ResizeObserver' in window) {
@@ -1541,7 +1724,6 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initSprachen();
-    initModus();
     initWege();
     initRouteMenu();
     initSuche();

@@ -83,7 +83,7 @@
     /* Rechts steht nur die Zahl ("23 Meldungen" -> 23); ein Punkt zeigt, wo etwas zu tun ist */
     const n = (String(stat).match(/^(\d+)/) || [])[1] || '';
     return `<li class="adm-area${flag ? ' has-flag' : ''}">` +
-      `<a class="adm-idx" href="${href}"${flag ? ` title="${esc(flag)}"` : ''}>${icon(ico)}` +
+      `<a class="adm-idx" href="${href}"${flag || n ? ` title="${esc([n && String(stat), flag].filter(Boolean).join(' · '))}"` : ''}>${icon(ico)}` +
         `<span class="adm-idx-name">${title}</span><span class="adm-idx-dots" aria-hidden="true"></span>` +
         (flag ? `<span class="adm-idx-flag" role="img" aria-label="${esc(flag)}"></span>` : '') +
         (n ? `<span class="adm-idx-n">${n}</span>` : '') +
@@ -91,7 +91,7 @@
   }
 
   /* Alle Bereiche, gruppiert wie die Seitenleiste (js/admin/admin.js, NAV) */
-  function renderAreas({ ha, news, sol, acc, gd, rd, ps, rp, st, tm, pt, cd, rg, pg, hw, mt, re, sp, wk, ga, pa, wo, fh, pr, ag, tx }) {
+  function renderAreas({ ha, news, sol, acc, gd, rd, ps, rp, tm, pt, cd, rg, pg, hw, re, wk, pa, wo, fh, pr, ag, tx }) {
     const { upcoming } = ha ? HD.splitByDate(ha) : { upcoming: [] };
     const none = '&nbsp;';
     const can = A.can;
@@ -101,152 +101,128 @@
     const people = (groups) => (ps ? groups.reduce((n, g) => n + count(ps[g]), 0) : null);
     const mine = (rd || []).filter((r) => A.canRunde(r.id));
     const live = (list) => (list || []).filter((h) => A.noticeActive(h)).length;
-    const cdN = cd ? (cd.gruppen || []).reduce((n, g) => n + count(g.cds), 0) : null;
     const stale = staleRunden(rd).length;
-    /* Wochenblatt Aspersdorf: Hinweis, wenn das neueste schon laenger als eine Woche zurueckliegt */
+    /* Monatsblatt Aspersdorf: Hinweis, wenn das neueste schon laenger als eine Woche zurueckliegt */
     const newestWeek = wo ? (wo.wochen || []).map((w) => w.datum).sort().pop() : '';
     const weekOld = wo && (!newestWeek || newestWeek < A.isoOf(new Date(Date.now() - 8 * 86400000)))
-      ? (newestWeek ? `Letztes Blatt vom ${A.fmtShort(newestWeek)}` : 'Noch kein Wochenblatt') : '';
+      ? (newestWeek ? `Letztes Blatt vom ${A.fmtShort(newestWeek)}` : 'Noch kein Monatsblatt') : '';
     const noPhoto = (sol || []).filter((p) => !p.image).length;
     const noCover = cd ? (cd.gruppen || []).reduce((n, g) => n + (g.cds || []).filter((c) => !c.cover).length, 0) : 0;
     const openLegal = re ? ['impressum', 'datenschutz'].reduce((n, k) => n + ((re[k] && re[k].abschnitte) || [])
       .reduce((m, s) => m + (String(s.text || '').match(/\[\[offen:/g) || []).length, 0), 0) : 0;
 
+    /* Eine Zeile je Eintrag der Seitenleiste (gleiche Namen, Gruppen und Reihenfolge wie NAV
+       in js/admin/admin.js). Zusammengefasste Eintraege: Zeile, wenn mindestens eine Seite
+       erlaubt ist; ist nur eine erlaubt, steht diese mit eigenem Namen da (wie in der Leiste).
+       Teile: [darf, Adresse, eigener Name] */
+    const combo = (title, ico, parts, extra = {}) => {
+      const ok = parts.filter(([may]) => may);
+      if (!ok.length) return false;
+      if (ok.length === 1) return row({ ...extra, href: ok[0][1], ico, title: ok[0][2] });
+      return row({ ...extra, href: ok[0][1], ico, title });
+    };
+    const persons = (n, one = 'Person', many = 'Personen') => (n === null ? none : plural(n, one, many));
     const groups = [
       ['Aktuelles', [
         can('neuigkeiten') && row({
           href: 'neuigkeiten.html', ico: 'news', title: 'Neuigkeiten',
-          stat: news ? plural(news.length, 'Meldung', 'Meldungen') : none,
-          addHref: 'neuigkeiten.html?neu=1', addLabel: 'Neue Meldung'
+          stat: news ? plural(news.length, 'Meldung', 'Meldungen') : none
         }),
         can('termine') && row({
           href: 'termine.html', ico: 'calendar', title: 'Veranstaltungen',
-          stat: tm ? plural(count(tm.termine), 'eigener Termin', 'eigene Termine') : none,
-          addHref: 'termine.html?neu=1', addLabel: 'Neuer Termin'
+          stat: tm ? plural(count(tm.termine), 'eigener Termin', 'eigene Termine') : none
         }),
         can('hochaemter') && row({
           href: 'hochaemter.html', ico: 'music', title: 'Hochämter',
-          stat: ha ? plural(upcoming.length, 'kommender Termin', 'kommende Termine') : none,
-          addHref: 'hochaemter.html?neu=1', addLabel: 'Neues Hochamt'
-        })
+          stat: ha ? plural(upcoming.length, 'kommender Termin', 'kommende Termine') : none
+        }),
+        combo('Plakate &amp; QR-Codes', 'qr', [
+          [can('plakat'), 'plakat.html', 'Plakat Hochamt'],
+          [can('wochenplakat'), 'wochenplakat.html', 'Plakat Wochenkalender'],
+          [can('qrcode'), 'qrcode.html', 'QR-Codes']
+        ], { stat: '' })
       ]],
       ['Pfarre & Kloster', [
         can('gottesdienste') && row({
           href: 'gottesdienste.html', ico: 'clock', title: 'Gottesdienstzeiten',
-          stat: gd ? plural(count(gd.termine), 'Termin pro Woche', 'Termine pro Woche') : none,
-          addHref: 'gottesdienste.html?neu=1', addLabel: 'Neuer Termin'
+          stat: gd ? plural(count(gd.termine), 'Termin pro Woche', 'Termine pro Woche') : none
         }),
         can('wochenkalender') && row({
           href: 'wochenkalender.html', ico: 'calendarWeek', title: 'Wochenkalender', flag: weekFlag(wk),
-          stat: wk ? plural(count((wk.tage || []).filter((x) => x.datum >= A.isoToday())), 'kommender Tag', 'kommende Tage') : none,
-          addHref: 'wochenkalender.html', addLabel: 'Woche eintragen', addIcon: 'edit'
+          stat: wk ? plural(count((wk.tage || []).filter((x) => x.datum >= A.isoToday())), 'kommender Tag', 'kommende Tage') : none
         }),
         A.canAnyRunde() && row({
           href: 'runden.html', ico: 'users', title: A.canAllRunden() ? 'Runden' : mine.length === 1 ? 'Meine Runde' : 'Meine Runden',
           flag: stale ? `${stale} ohne kommende Termine` : '',
-          stat: rd ? plural(mine.length, 'Runde', 'Runden') : none,
-          /* Wer nicht alle Runden darf, kann keine neue anlegen; Schnellzugriff dann auf die einzige eigene */
-          ...(A.canAllRunden()
-            ? { addHref: 'runden.html?neu=1', addLabel: 'Neue Runde' }
-            : { addHref: mine.length === 1 ? `runden.html?bearbeiten=${encodeURIComponent(mine[0].id)}` : 'runden.html', addLabel: 'Bearbeiten', addIcon: 'edit' })
+          stat: rd ? plural(mine.length, 'Runde', 'Runden') : none
         }),
         can('kontakt') && row({
-          href: 'kontakt.html', ico: 'phone', title: 'Pfarrkanzlei &amp; Kontakt',
-          stat: 'Öffnungszeiten, Telefon, E-Mail', addHref: 'kontakt.html', addLabel: 'Bearbeiten', addIcon: 'edit'
+          href: 'kontakt.html', ico: 'phone', title: 'Pfarrkanzlei &amp; Kontakt', stat: ''
+        }),
+        combo('Mitbrüder &amp; Pfarrgemeinderat', 'users', [
+          [can('mitbrueder'), 'personen.html?bereich=kloster', 'Mitbrüder'],
+          [can('pgr'), 'pgr.html', 'Pfarrgemeinderat']
+        ], { stat: persons(ps || pg ? (can('mitbrueder') && ps ? people(['mitbrueder']) : 0) + (can('pgr') && pg ? count(pg.mitglieder) + count(pg.weitere) : 0) : null) }),
+        can('predigten') && row({
+          href: 'predigten.html', ico: 'quote', title: 'Predigten &amp; Ansprachen',
+          stat: pr ? plural(count(pr.predigten), 'Beitrag', 'Beiträge') : none
         }),
         can('rundgang') && row({
           href: 'rundgang.html', ico: 'image', title: 'Kirchenrundgang',
-          stat: rg ? plural(count(rg.bilder), 'Bild', 'Bilder') : none,
-          addHref: 'rundgang.html?neu=1', addLabel: 'Neues Bild'
-        }),
-        can('pgr') && row({
-          href: 'pgr.html', ico: 'users', title: 'Pfarrgemeinderat',
-          stat: pg ? plural(count(pg.mitglieder) + count(pg.weitere), 'Person', 'Personen') : none,
-          addHref: 'pgr.html?neu=1', addLabel: 'Neue Person'
-        }),
-        can('predigten') && row({
-          href: 'predigten.html', ico: 'quote', title: 'Predigten &amp; Ansprachen',
-          stat: pr ? plural(count(pr.predigten), 'Beitrag', 'Beiträge') : none,
-          addHref: 'predigten.html?neu=1', addLabel: 'Neuer Beitrag'
+          stat: rg ? plural(count(rg.bilder), 'Bild', 'Bilder') : none
         }),
         can('texte') && row({
           href: 'texte.html?bereich=kirche', ico: 'book', title: 'Texte der Seiten',
           stat: geaendert('kirche-') ? plural(geaendert('kirche-'), 'Abschnitt geändert', 'Abschnitte geändert') : 'Wie ursprünglich'
-        }),
-        can('mitbrueder') && row({
-          href: 'personen.html?bereich=kloster', ico: 'user', title: 'Mitbrüder',
-          stat: ps ? plural(people(['mitbrueder']), 'Mitbruder', 'Mitbrüder') : none,
-          addHref: 'personen.html?bereich=kloster&neu=1', addLabel: 'Neuer Mitbruder'
         })
       ]],
       ['Kirchenmusik', [
-        can('solisten') && row({
-          href: 'solisten.html', ico: 'mic', title: 'Solisten', flag: noPhoto ? `${noPhoto} ohne Foto` : '',
-          stat: sol ? plural(sol.length, 'Solist', 'Solisten') : none,
-          addHref: 'solisten.html?neu=1', addLabel: 'Neuer Solist'
+        combo('Leitung, Organisten &amp; Solisten', 'mic', [
+          [can('musik-personen'), 'personen.html?bereich=musik', 'Leitung &amp; Organisten'],
+          [can('solisten'), 'solisten.html', 'Solisten']
+        ], {
+          flag: can('solisten') && noPhoto ? `${noPhoto} Solisten ohne Foto` : '',
+          stat: persons(ps || sol ? (can('musik-personen') && ps ? people(['leitung', 'gastdirigenten', 'organisten']) : 0) + (can('solisten') && sol ? sol.length : 0) : null)
         }),
         can('repertoire') && row({
-          href: 'repertoire.html', ico: 'book', title: 'Repertoire',
-          stat: rp ? plural((rp.komponisten || []).reduce((n, k) => n + count(k.werke), 0), 'Werk', 'Werke') : none,
-          addHref: 'repertoire.html?neu=1', addLabel: 'Neuer Komponist'
+          href: 'repertoire.html', ico: 'book', title: 'Repertoire &amp; Komponisten',
+          stat: rp ? plural((rp.komponisten || []).reduce((n, k) => n + count(k.werke), 0), 'Werk', 'Werke') : none
         }),
-        can('musik-personen') && row({
-          href: 'personen.html?bereich=musik', ico: 'user', title: 'Leitung &amp; Organisten',
-          stat: ps ? plural(people(['leitung', 'gastdirigenten', 'organisten']), 'Person', 'Personen') : none,
-          addHref: 'personen.html?bereich=musik&neu=1', addLabel: 'Neue Person'
+        can('paten') && row({
+          href: 'paten.html', ico: 'heart', title: 'Paten &amp; Spenden',
+          stat: pt ? plural(count(pt.paten) + count(pt.ehrenpaten), 'Pate', 'Paten') : none
+        }),
+        combo('CDs &amp; Galerie', 'disc', [
+          [can('cds'), 'cds.html', 'CDs'],
+          [can('galerie'), 'galerie.html', 'Galerie']
+        ], {
+          flag: can('cds') && noCover ? `${noCover} CDs ohne Cover` : '',
+          stat: ''
         }),
         can('musik-texte') && row({
           href: 'texte.html?bereich=musik', ico: 'book', title: 'Texte der Kirchenmusik',
           stat: geaendert('musik-') ? plural(geaendert('musik-'), 'Abschnitt geändert', 'Abschnitte geändert') : 'Wie ursprünglich'
-        }),
-        can('paten') && row({
-          href: 'paten.html', ico: 'heart', title: 'Paten &amp; Ehrenpaten',
-          stat: pt ? `${plural(count(pt.paten), 'Pate', 'Paten')} · ${plural(count(pt.ehrenpaten), 'Ehrenpate', 'Ehrenpaten')}` : none,
-          addHref: 'paten.html?neu=1', addLabel: 'Neuer Pate'
-        }),
-        can('paten') && row({
-          href: 'spenden.html', ico: 'heart', title: 'Spendenmöglichkeiten',
-          stat: pt ? `${plural(count(pt.stufen), 'Möglichkeit', 'Möglichkeiten')}${pt.paypal ? ' · PayPal' : ''}` : none
-        }),
-        can('cds') && row({
-          href: 'cds.html', ico: 'disc', title: 'CDs', flag: noCover ? `${noCover} ohne Cover` : '',
-          stat: cdN !== null ? plural(cdN, 'CD', 'CDs') : none,
-          addHref: 'cds.html?neu=1', addLabel: 'Neue CD'
-        }),
-        can('galerie') && row({
-          href: 'galerie.html', ico: 'image', title: 'Galerie',
-          stat: ga ? plural(count(ga.alben), 'Album', 'Alben') : none,
-          addHref: 'galerie.html?neu=1', addLabel: 'Neues Album'
         })
       ]],
       ['Pfarre Aspersdorf', [
-        can('asp-personen') && row({
-          href: 'personen.html?bereich=aspersdorf', ico: 'user', title: 'Pfarrer &amp; Leitung',
-          stat: ps ? plural(people(['asp-leitung']), 'Person', 'Personen') : none,
-          addHref: 'personen.html?bereich=aspersdorf&neu=1', addLabel: 'Neue Person'
-        }),
-        can('asp-gremien') && row({
-          href: 'aspersdorf-gremien.html', ico: 'users', title: 'Pfarrgemeinderat &amp; Vermögensverwaltungsrat',
-          stat: pa ? plural(count(pa.mitglieder) + count(pa.vwr), 'Person', 'Personen') : none,
-          addHref: 'aspersdorf-gremien.html?neu=1', addLabel: 'Neue Person'
-        }),
         can('asp-gottesdienste') && row({
           href: 'aspersdorf-gottesdienste.html', ico: 'clock', title: 'Gottesdienste &amp; Termine',
-          stat: ag ? [plural(count(ag.regelmaessig), 'Gottesdienst', 'Gottesdienste'), plural(count((ag.termine || []).filter((t) => t && t.datum >= A.isoToday())), 'Termin', 'Termine')].join(' · ') : 'Wie auf der Seite'
+          stat: ag ? plural(count(ag.regelmaessig), 'Wiederholung', 'Wiederholungen') : none
         }),
-        can('asp-gottesdienste') && row({
-          href: 'aspersdorf-monatsblatt.html', ico: 'calendar', title: 'Monatsblatt',
-          stat: ag && ag.details ? plural(Object.keys(ag.details).length, 'Gottesdienst mit Angaben', 'Gottesdienste mit Angaben') : 'Noch keine Angaben'
+        combo('Monatsblatt', 'calendarWeek', [
+          [can('asp-gottesdienste'), 'aspersdorf-monatsblatt.html', 'Monatsblatt erstellen'],
+          [can('asp-wochen'), 'aspersdorf-wochen.html', 'Monatsblätter (PDF)']
+        ], {
+          flag: can('asp-wochen') ? weekOld : '',
+          stat: ''
         }),
-        can('asp-wochen') && row({
-          href: 'aspersdorf-wochen.html', ico: 'calendarWeek', title: 'Wochenblätter (PDF)', flag: weekOld,
-          stat: wo ? plural(count(wo.wochen), 'Wochenblatt', 'Wochenblätter') : none,
-          addHref: 'aspersdorf-wochen.html?neu=1', addLabel: 'Neues Wochenblatt'
-        }),
+        combo('Pfarrer &amp; Gremien', 'users', [
+          [can('asp-personen'), 'personen.html?bereich=aspersdorf', 'Pfarrer &amp; Leitung'],
+          [can('asp-gremien'), 'aspersdorf-gremien.html', 'Pfarrgemeinderat &amp; Vermögensverwaltungsrat']
+        ], { stat: persons(ps || pa ? (can('asp-personen') && ps ? people(['asp-leitung']) : 0) + (can('asp-gremien') && pa ? count(pa.mitglieder) + count(pa.vwr) : 0) : null) }),
         can('asp-friedhof') && row({
           href: 'aspersdorf-friedhof.html', ico: 'book', title: 'Friedhofsgebühren',
-          stat: fh ? plural(count(fh.tabellen), 'Tabelle', 'Tabellen') : none,
-          addHref: 'aspersdorf-friedhof.html?neu=1', addLabel: 'Neue Tabelle'
+          stat: fh ? plural(count(fh.tabellen), 'Tabelle', 'Tabellen') : none
         }),
         can('asp-texte') && row({
           href: 'texte.html?bereich=aspersdorf', ico: 'book', title: 'Texte der Seiten',
@@ -255,50 +231,38 @@
       ]],
       ['Website', [
         can('startseite') && row({
-          href: 'startseite.html', ico: 'image', title: 'Titelfotos',
-          stat: st ? plural(count(st.bilder), 'Titelfoto', 'Titelfotos') : none,
-          addHref: 'startseite.html?neu=1', addLabel: 'Fotos hinzufügen'
+          href: 'startseite.html', ico: 'image', title: 'Fotos', stat: ''
         }),
-        can('hinweise') && row({
-          href: 'hinweise.html', ico: 'alert', title: 'Wichtiger Hinweis',
-          stat: hw ? (live(hw.hinweise) ? `${plural(live(hw.hinweise), 'Hinweis', 'Hinweise')} sichtbar` : 'Gerade kein Hinweis sichtbar') : none,
-          addHref: 'hinweise.html?neu=1', addLabel: 'Neuer Hinweis'
+        combo('Hinweis &amp; Zitate', 'alert', [
+          [can('hinweise'), 'hinweise.html', 'Wichtiger Hinweis'],
+          [can('sprueche'), 'sprueche.html', 'Zitate']
+        ], {
+          /* Ein sichtbarer Hinweis ist etwas, das man im Blick haben sollte */
+          flag: can('hinweise') && hw && live(hw.hinweise) ? `${plural(live(hw.hinweise), 'Hinweis', 'Hinweise')} gerade sichtbar` : '',
+          stat: ''
         }),
-        can('sprueche') && row({
-          href: 'sprueche.html', ico: 'quote', title: 'Zitate',
-          stat: sp ? plural(count(sp.sprueche), 'Zitat', 'Zitate') : none,
-          addHref: 'sprueche.html', addLabel: 'Bearbeiten', addIcon: 'edit'
-        }),
-        can('design') && row({
-          href: 'design.html', ico: 'palette', title: 'Kopfzeile',
-          stat: 'Titelzeile je Hauptseite', addHref: 'design.html', addLabel: 'Bearbeiten', addIcon: 'edit'
-        }),
-        can('navigation') && row({
-          href: 'navigation.html', ico: 'menu', title: 'Menü der Website',
-          stat: 'Bereiche in Leiste und Menü', addHref: 'navigation.html', addLabel: 'Bearbeiten', addIcon: 'edit'
-        }),
+        can('geschichte') && row({ href: 'geschichte.html', ico: 'book', title: 'Geschichte', stat: '' }),
+        combo('Aussehen &amp; Menü', 'palette', [
+          [can('design'), 'design.html', 'Kopfzeile'],
+          [true, 'farben.html', 'Farben'],
+          [can('navigation'), 'navigation.html', 'Menü der Website']
+        ], { stat: '' }),
+        can('woerterbuch') && row({ href: 'woerterbuch.html', ico: 'book', title: 'Wörterbuch', stat: '' }),
         can('rechtliches') && row({
           href: 'rechtliches.html', ico: 'shield', title: 'Impressum &amp; Datenschutz',
           flag: openLegal ? `${plural(openLegal, 'Stelle', 'Stellen')} noch offen` : '',
-          stat: re ? (openLegal ? 'Noch nicht vollständig' : 'Vollständig') : none,
-          addHref: 'rechtliches.html', addLabel: 'Bearbeiten', addIcon: 'edit'
+          stat: ''
         })
       ]],
       ['Verwaltung', [
         A.isAdmin() && row({
           href: 'zugaenge.html', ico: 'key', title: 'Benutzer &amp; Passwörter',
-          stat: acc ? plural(acc.length, 'Zugang', 'Zugänge') : none,
-          addHref: 'zugaenge.html?neu=1', addLabel: 'Neuer Zugang'
+          stat: acc ? plural(acc.length, 'Zugang', 'Zugänge') : none
         }),
-        A.isDev() && row({
-          href: 'aenderungen.html', ico: 'history', title: 'Protokoll',
-          stat: 'Wer hat wann was geändert', addHref: 'aenderungen.html', addLabel: 'Ansehen', addIcon: 'eye'
-        }),
-        A.isDev() && row({
-          href: 'mitteilungen.html', ico: 'info', title: 'Nachricht an alle',
-          stat: mt ? (live(mt.mitteilungen) ? `${plural(live(mt.mitteilungen), 'Mitteilung', 'Mitteilungen')} aktiv` : 'Gerade keine aktiv') : 'Gerade keine aktiv',
-          addHref: 'mitteilungen.html?neu=1', addLabel: 'Neue Mitteilung'
-        })
+        combo('Protokoll &amp; Mitteilungen', 'history', [
+          [A.isDev(), 'aenderungen.html', 'Protokoll'],
+          [A.isDev(), 'mitteilungen.html', 'Nachricht an alle']
+        ], { stat: '' })
       ]]
     ];
     $('ov-areas').innerHTML = groups

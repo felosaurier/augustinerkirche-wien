@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"/>
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="referrer" content="same-origin"/>
+<meta name="theme-color" content="#10192e"/>
+<link rel="icon" href="../favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png"/>
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"/>
+<title>Termine Aspersdorf — Verwaltung Augustinerkirche Wien</title>
+<link rel="stylesheet" href="../css/style.css"/>
+<link rel="stylesheet" href="../css/admin.css"/>
+<script src="../js/gemeinsam/hochaemter-data.js"></script>
+<script src="../js/admin/admin.js"></script>
+<script src="../js/admin/admin-termine.js" defer></script>
+</head>
+<body class="adm" data-termine="data/aspersdorf-termine.json" data-asp>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<header class="adm-top" id="adm-top"></header>
+
+<div class="adm-head">
+  <div class="adm-head-in">
+    <div>
+      <div class="ph-tag">Verwaltung</div>
+      <h1 class="ph-title">Termine <em>Aspersdorf</em></h1>
+      <p class="ph-sub">Feste, Andachten, Ausflüge, Vorträge und andere Termine der Pfarre St. Georg für den <a href="../pages/aspersdorf-kalender.html" target="_blank" rel="noopener">Kalender</a>. Die regelmäßigen Gottesdienste pflegen Sie unter <a href="aspersdorf-gottesdienste.html">Gottesdienste</a>.</p>
+    </div>
+    <div class="adm-head-actions">
+      <button type="button" class="btn btn-gold" id="tm-new" data-icon="plus">Neuer Termin</button>
+    </div>
+  </div>
+</div>
+
+<main class="adm-main" id="main">
+  <div data-adm-folder></div>
+
+  <div class="adm-alert" id="tm-import" hidden>
+    <div>In der bisherigen Liste stehen noch <strong id="tm-import-n"></strong>. Sie lassen sich in diese Verwaltung übernehmen, danach ist alles an einem Ort.</div>
+    <button type="button" class="btn btn-dark" id="tm-import-go">Bisherige Termine übernehmen</button>
+  </div>
+
+  <div class="adm-toolbar">
+    <div class="adm-search" data-icon="search">
+      <input type="search" id="tm-search" placeholder="Suchen: Titel, Art, Ort …" aria-label="Termine durchsuchen" autocomplete="off"/>
+    </div>
+    <div class="adm-seg" role="group" aria-label="Zeitraum" id="tm-when">
+      <button type="button" class="week-filter-btn active" data-when="kommend" aria-pressed="true">Kommende</button>
+      <button type="button" class="week-filter-btn" data-when="vergangen" aria-pressed="false">Vergangene</button>
+    </div>
+  </div>
+  <p class="adm-count" id="tm-count" role="status"></p>
+
+  <div id="tm-list"><p class="adm-muted">Wird geladen …</p></div>
+</main>
+
+<!-- Bearbeiten -->
+<dialog class="adm-dialog" id="tm-dlg" aria-labelledby="tm-dlg-title">
+  <div class="adm-dlg-head">
+    <div>
+      <div class="adm-dlg-tag" id="tm-dlg-tag">Neuer Termin</div>
+      <h2 class="adm-dlg-title" id="tm-dlg-title">Neuer Termin</h2>
+    </div>
+    <button type="button" class="adm-dlg-close" data-close aria-label="Fenster schließen" data-icon="close"></button>
+  </div>
+  <form id="tm-form" class="adm-dlg-body" novalidate autocomplete="off">
+    <fieldset class="adm-fs">
+      <legend>Wann</legend>
+      <div class="adm-grid">
+        <div class="adm-field">
+          <label class="adm-label" for="f-date">Datum<span class="adm-req">Pflichtfeld</span></label>
+          <input class="adm-input" type="date" id="f-date" required/>
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="f-bis">Bis (bei mehreren Tagen)</label>
+          <input class="adm-input" type="date" id="f-bis" aria-describedby="f-bis-hint"/>
+          <span class="adm-hint" id="f-bis-hint">Leer lassen, wenn der Termin an einem Tag ist.</span>
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="f-time">Beginn</label>
+          <input class="adm-input" type="time" id="f-time" aria-describedby="f-time-hint"/>
+          <span class="adm-hint" id="f-time-hint">Leer lassen, wenn es keine feste Uhrzeit gibt.</span>
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="f-end">Ende <span class="adm-opt">vor dem Beginn = am nächsten Tag</span></label>
+          <input class="adm-input" type="time" id="f-end" aria-describedby="f-end-next"/>
+          <span class="adm-next-day" id="f-end-next" hidden>endet am nächsten Tag</span>
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="f-wdh">Wiederholung</label>
+          <select class="adm-input" id="f-wdh">
+            <option value="">Einmalig</option>
+            <option value="woche">Jede Woche (am Wochentag des Datums)</option>
+            <option value="monat">Jeden Monat, an bestimmten Wochentagen</option>
+          </select>
+        </div>
+        <div class="adm-field" id="f-wdh-bis-wrap" hidden>
+          <label class="adm-label" for="f-wdh-bis">Wiederholen bis <span class="adm-opt">leer = laufend</span></label>
+          <input class="adm-input" type="date" id="f-wdh-bis"/>
+        </div>
+        <div class="adm-field full" id="f-wdh-n-wrap" role="group" aria-labelledby="f-wdh-n-l" hidden>
+          <span class="adm-label" id="f-wdh-n-l">Welcher Wochentag im Monat? <span class="adm-opt">der Wochentag ist der des Datums, z. B. Sonntag</span></span>
+          <div class="tm-wdh-n">
+            <label class="adm-check"><input type="checkbox" data-n="1"/>1.</label>
+            <label class="adm-check"><input type="checkbox" data-n="2"/>2.</label>
+            <label class="adm-check"><input type="checkbox" data-n="3"/>3.</label>
+            <label class="adm-check"><input type="checkbox" data-n="4"/>4.</label>
+            <label class="adm-check"><input type="checkbox" data-n="5"/>5.</label>
+            <label class="adm-check"><input type="checkbox" data-n="L"/>letzter</label>
+          </div>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-check"><input type="checkbox" id="f-woche" checked/>Im Wochenkalender anzeigen</label>
+          <span class="adm-hint">Ohne Haken steht der Termin nur im Monatskalender.</span>
+        </div>
+        <div class="adm-field full" role="group" aria-labelledby="f-more-l">
+          <span class="adm-label" id="f-more-l">Weitere Tage <span class="adm-opt">derselbe Termin an anderen Tagen, z. B. jede Firmvorbereitung</span></span>
+          <div id="f-more" class="tm-more"></div>
+          <button type="button" class="adm-list-add" id="f-more-add">Weiteren Tag hinzufügen</button>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="adm-fs">
+      <legend>Was</legend>
+      <div class="adm-grid">
+        <div class="adm-field">
+          <label class="adm-label" for="f-art">Art<span class="adm-req">Pflichtfeld</span></label>
+          <input class="adm-input" type="text" id="f-art" list="dl-art" required maxlength="40" autocomplete="off" aria-describedby="f-art-hint"/>
+          <datalist id="dl-art">
+            <option value="Ausflug"></option>
+            <option value="Fest"></option>
+            <option value="Vortrag"></option>
+            <option value="Wallfahrt"></option>
+            <option value="Hochamt"></option>
+            <option value="Gottesdienst"></option>
+            <option value="Konzert"></option>
+            <option value="Sonstiges"></option>
+          </datalist>
+          <span class="adm-hint" id="f-art-hint">Aus der Liste wählen oder selbst etwas eintragen. Hochamt, Gottesdienst und Konzert erscheinen im Kalender bei diesen Gruppen, alles andere unter Veranstaltungen.</span>
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="f-ort">Ort</label>
+          <input class="adm-input" type="text" id="f-ort" list="dl-tm-ort" placeholder="z. B. Pfarrsaal"/>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-label" for="f-title">Titel<span class="adm-req">Pflichtfeld</span></label>
+          <input class="adm-input" type="text" id="f-title" required placeholder="z. B. Pfarrausflug nach Melk"/>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-label" for="f-text">Beschreibung</label>
+          <textarea class="adm-input" id="f-text" rows="4" aria-describedby="f-text-hint"></textarea>
+          <span class="adm-hint" id="f-text-hint">Klappt im Kalender auf, wenn man den Termin antippt. E-Mail-Adressen werden automatisch verlinkt.</span>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-check"><input type="checkbox" id="f-off"/>Dieser Gottesdienst entfällt</label>
+          <span class="adm-hint">Für einen ausfallenden regelmäßigen Gottesdienst: Titel = welcher Gottesdienst (z. B. Heilige Messe), Beschreibung = Grund. Er steht dann nicht mehr im Kalender (in der Verwaltung bleibt er durchgestrichen sichtbar).</span>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-label" for="f-seite">Link für mehr Infos <span class="adm-opt">freiwillig</span></label>
+          <select class="adm-input" id="f-seite" aria-describedby="f-link-hint"></select>
+          <input class="adm-input" type="text" id="f-link" inputmode="url" placeholder="z. B. www.augustiner.at" aria-label="Adresse der anderen Website" hidden/>
+          <span class="adm-hint" id="f-link-hint">Eine Seite dieser Website, oder „Andere Website …“ und die Adresse eintragen.</span>
+        </div>
+      </div>
+    </fieldset>
+  </form>
+  <div class="adm-dlg-foot">
+    <div class="adm-dlg-foot-l">
+      <button type="button" class="adm-act danger" id="tm-delete" data-icon="trash">Löschen</button>
+      <button type="button" class="adm-act" id="tm-copy" data-icon="copy">Als neuen Termin kopieren</button>
+    </div>
+    <div class="adm-dlg-foot-r">
+      <button type="button" class="btn btn-quiet" data-close>Abbrechen</button>
+      <button type="submit" form="tm-form" class="btn btn-dark" id="tm-save" data-icon="check">Speichern</button>
+    </div>
+  </div>
+</dialog>
+
+<datalist id="dl-tm-ort">
+  <option value="Pfarrkirche St. Georg"></option>
+  <option value="Pfarrhaus"></option>
+  <option value="Pfarrheim"></option>
+  <option value="Friedhof Aspersdorf"></option>
+</datalist>
+
+</body>
+</html>

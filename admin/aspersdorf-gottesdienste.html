@@ -11,10 +11,11 @@
 <link rel="icon" href="../favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png"/>
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"/>
-<title>Aspersdorf: Gottesdienste &amp; Termine — Verwaltung Augustinerkirche Wien</title>
+<title>Aspersdorf: Gottesdienstzeiten — Verwaltung Augustinerkirche Wien</title>
 <link rel="stylesheet" href="../css/style.css"/>
 <link rel="stylesheet" href="../css/admin.css"/>
 <script src="../js/gemeinsam/hochaemter-data.js"></script>
+<script src="../js/gemeinsam/aspersdorf-daten.js"></script>
 <script src="../js/admin/admin.js"></script>
 <script src="../js/admin/admin-aspersdorf-gottesdienste.js" defer></script>
 </head>
@@ -26,38 +27,100 @@
   <div class="adm-head-in">
     <div>
       <div class="ph-tag">Verwaltung</div>
-      <h1 class="ph-title">Gottesdienste &amp; Termine <em>Aspersdorf</em></h1>
-      <p class="ph-sub">Die regelmäßigen Gottesdienste und besondere Termine für <a href="../pages/aspersdorf.html#p-gottesdienste" target="_blank" rel="noopener">Pfarre Aspersdorf → Gottesdienste &amp; Kalender</a>. Der Wochentag steht dort nur einmal, daneben alle Gottesdienste dieses Tages. Besondere Termine erscheinen bis zu ihrem Tag und verschwinden danach von selbst. Intention, Lektoren, Lesungen und das Ewige Licht stehen unter <a href="aspersdorf-monatsblatt.html">Monatsblatt</a>.</p>
+      <h1 class="ph-title">Gottesdienstzeiten <em>Aspersdorf</em></h1>
+      <p class="ph-sub">Alles, was jede Woche gleich stattfindet. Die Zeiten stehen auf <a href="../pages/aspersdorf.html#p-gottesdienste" target="_blank" rel="noopener">Pfarre Aspersdorf → Gottesdienste &amp; Kalender</a> und im Kalender. Fällt ein Gottesdienst einmal aus oder gibt es einen besonderen Termin, tragen Sie das im <a href="aspersdorf-wochenkalender.html">Wochenkalender</a> oder unter <a href="aspersdorf-termine.html">Termine</a> ein; die Gottesdienstzeiten bleiben dabei unverändert.</p>
+    </div>
+    <div class="adm-head-actions">
+      <button type="button" class="btn btn-gold" id="ag-new" data-icon="plus">Neuer Termin</button>
     </div>
   </div>
 </div>
 
 <main class="adm-main" id="main">
   <div data-adm-folder></div>
-  <form id="ag-form" novalidate autocomplete="off">
-    <section class="adm-panel" aria-labelledby="ag-regel-h">
-      <h2 class="adm-panel-title" id="ag-regel-h">Regelmäßige Gottesdienste</h2>
-      <p class="adm-panel-sub">Je Zeile ein Gottesdienst: Wochentag, Uhrzeit, Bezeichnung und ein Hinweis (z. B. Ort). Darunter, wann er im Kalender steht: jede Woche, nur an bestimmten Wochen im Monat (z. B. 1. und 3. Samstag) und ob er im Sommer pausiert. Was sich nicht regelmäßig wiederholt, auf „nicht automatisch“ stellen und unten als besondere Termine eintragen.</p>
-      <div class="ag-head ag-regel" aria-hidden="true"><span>Wochentag</span><span>Uhrzeit</span><span>Bezeichnung</span><span>Hinweis</span><span></span></div>
-      <div class="adm-list" id="ag-regel"></div>
-      <button type="button" class="adm-list-add" id="ag-regel-add" data-icon="plus">Gottesdienst hinzufügen</button>
-    </section>
+  <h2 class="adm-group-title">Jede Woche <small>stehen im Kalender</small></h2>
+  <div id="ag-list"><p class="adm-muted">Wird geladen …</p></div>
 
-    <section class="adm-panel" aria-labelledby="ag-termine-h">
-      <h2 class="adm-panel-title" id="ag-termine-h">Besondere Termine</h2>
-      <p class="adm-panel-sub">Feiertage, Andachten, Prozessionen, Feste und alles, was nicht jede Woche gleich ist. Sie stehen im Kalender (Woche und Monat) und in der Liste unter den regelmäßigen Gottesdiensten. <strong>Fällt ein regelmäßiger Gottesdienst aus</strong>, in der Zeile bei „Art“ (Auswahl links, zuerst „Termin“) „Entfällt“ wählen, Datum und Uhrzeit (oder die Bezeichnung) angeben und den Grund als Hinweis: Er bleibt im Kalender durchgestrichen stehen. Vergangene Termine sind hier grau.</p>
-      <div class="ag-head ag-termin" aria-hidden="true"><span>Datum</span><span>Art</span><span>Uhrzeit</span><span>Bezeichnung</span><span>Hinweis</span><span></span></div>
-      <div class="adm-list" id="ag-termine"></div>
-      <button type="button" class="adm-list-add" id="ag-termine-add" data-icon="plus">Termin hinzufügen</button>
-      <div id="ag-vergangen"></div>
-    </section>
-
-    <div class="adm-inline-foot">
-      <span class="adm-muted" id="ag-state"></span>
-      <button type="submit" class="btn btn-dark" id="ag-save" data-icon="check">Speichern</button>
-    </div>
-  </form>
 </main>
+
+<!-- Termin bearbeiten -->
+<dialog class="adm-dialog w640" id="ag-dlg" aria-labelledby="ag-dlg-title">
+  <div class="adm-dlg-head">
+    <div>
+      <div class="adm-dlg-tag" id="ag-dlg-tag">Neuer Termin</div>
+      <h2 class="adm-dlg-title" id="ag-dlg-title">Regelmäßiger Termin</h2>
+    </div>
+    <button type="button" class="adm-dlg-close" data-close aria-label="Fenster schließen" data-icon="close"></button>
+  </div>
+  <form id="ag-form" class="adm-dlg-body" novalidate autocomplete="off">
+    <fieldset class="adm-fs">
+      <legend>Termin</legend>
+      <div class="adm-grid">
+        <div class="adm-field">
+          <label class="adm-label" for="f-tag">Wochentag<span class="adm-req">Pflichtfeld</span></label>
+          <select class="adm-input" id="f-tag" required>
+            <option value="mo">Montag</option><option value="di">Dienstag</option><option value="mi">Mittwoch</option><option value="do">Donnerstag</option>
+            <option value="fr">Freitag</option><option value="sa">Samstag</option><option value="so">Sonntag</option>
+          </select>
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="f-zeit">Beginn<span class="adm-req">Pflichtfeld</span></label>
+          <input class="adm-input" type="time" id="f-zeit" step="300" required/>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-label" for="f-name">Bezeichnung<span class="adm-req">Pflichtfeld</span></label>
+          <input class="adm-input" type="text" id="f-name" list="dl-ag-name" required/>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-label" for="f-art">Kategorie im Kalender</label>
+          <select class="adm-input" id="f-art">
+            <option value="">Gottesdienst (Heilige Messe, Rosenkranz, Beichte)</option>
+            <option value="veranstaltung">Veranstaltung (Treffen, Sprechstunde)</option>
+          </select>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-label" for="f-hinweis">Hinweis <span class="adm-opt">Ort oder Zeitraum</span></label>
+          <input class="adm-input" type="text" id="f-hinweis" list="dl-ag-hint" placeholder="z. B. Pfarrkirche St. Georg"/>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset class="adm-fs">
+      <legend>Wann findet er statt?</legend>
+      <div class="adm-grid">
+        <div class="adm-field">
+          <label class="adm-label" for="f-dvon">Genau von (Datum)</label>
+          <input class="adm-input" type="date" id="f-dvon"/>
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="f-dbis">bis (Datum, einschließlich)</label>
+          <input class="adm-input" type="date" id="f-dbis"/>
+        </div>
+        <p class="adm-hint full">Leer lassen = ohne Begrenzung. Ein Datum allein genügt: nur „von“ = ab diesem Tag, nur „bis“ = bis zu diesem Tag.</p>
+        <div class="adm-field">
+          <label class="adm-label" for="f-rhythmus">Im Kalender</label>
+          <select class="adm-input" id="f-rhythmus"></select>
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="f-pause">Pause</label>
+          <select class="adm-input" id="f-pause"></select>
+        </div>
+        <p class="adm-hint full">Der Wochentag ist der oben gewählte. „Jede Woche“ ist der Normalfall; für z. B. die 1. und 3. Vorabendmesse im Monat oder eine Sommerpause wählen Sie es hier. Was sich nicht regelmäßig wiederholt, tragen Sie unter Termine ein.</p>
+      </div>
+    </fieldset>
+  </form>
+  <div class="adm-dlg-foot">
+    <div class="adm-dlg-foot-l">
+      <button type="button" class="adm-act danger" id="ag-delete" data-icon="trash">Löschen</button>
+    </div>
+    <div class="adm-dlg-foot-r">
+      <button type="button" class="btn btn-quiet" data-close>Abbrechen</button>
+      <button type="submit" form="ag-form" class="btn btn-dark" id="ag-save" data-icon="check">Speichern</button>
+    </div>
+  </div>
+</dialog>
+
+<datalist id="dl-ag-name"><option value="Heilige Messe"></option><option value="Vorabendmesse"></option><option value="Rosenkranz"></option><option value="Beichtgelegenheit"></option><option value="Sprechstunde des Pfarrvikars"></option></datalist>
+<datalist id="dl-ag-hint"><option value="Pfarrkirche St. Georg, Aspersdorf"></option><option value="Pfarrhaus"></option></datalist>
 
 </body>
 </html>

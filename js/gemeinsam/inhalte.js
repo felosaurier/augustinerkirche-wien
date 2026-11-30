@@ -9,6 +9,7 @@
    - data/personen.json: Personenkarten ([data-personen="gruppe"])
    - data/kontakt.json: Kontaktleiste ([data-inhalt="kontakt"]) und
      Oeffnungszeiten der Pfarrkanzlei ([data-inhalt="kanzlei"])
+   - data/geschichte.json: Zeittafel der Augustinerkirche ([data-inhalt="geschichte"])
    - data/repertoire.json: Repertoire des Chores mit Suche
      ([data-inhalt="repertoire"])
    - data/cds.json: CDs von St. Augustin mit Hörproben ([data-inhalt="cds"])
@@ -22,6 +23,10 @@
      je Eintrag Datum, Titel, ein Foto und ein formatierter Text
    - data/aspersdorf-wochen.json: Wochenblaetter (PDF) der Pfarre Aspersdorf
      ([data-inhalt="asp-wochen"])
+   - data/zeiten-bilder.json: Plaene und Aushaenge unter den Gottesdienstzeiten der Augustinerkirche
+     ([data-inhalt="zeiten-bilder"])
+   - data/aspersdorf-archiv.json: Pfarrbriefe 2015-2021 und ANSTOSS (PDF), Archiv
+     ([data-inhalt="asp-archiv"])
    - data/aspersdorf-gottesdienste.json: regelmaessige Gottesdienste und besondere Termine
     der Pfarre Aspersdorf ([data-inhalt="asp-gottesdienste"], [data-inhalt="asp-termine"])
   - data/texte.json: Texte der Seiten ([data-text="Schluessel"], z. B. Pfarrer, Sakramente)
@@ -76,7 +81,10 @@
     const list = (await load('gottesdienste.json')).termine.slice().sort(byDay);
     for (const el of lit) {
       /* Mehrere Gottesdienste am selben Tag: der Wochentag steht nur in der ersten Zeile */
-      el.innerHTML = list.filter((t) => t.liturgie).map((t, i, arr) => {
+      /* Termine mit genauem Zeitraum, der schon vorbei ist, stehen nicht mehr in der Tabelle */
+      const heute = new Date();
+      const iso = `${heute.getFullYear()}-${pad(heute.getMonth() + 1)}-${pad(heute.getDate())}`;
+      el.innerHTML = list.filter((t) => t.liturgie && !(t.datumBis && t.datumBis < iso)).map((t, i, arr) => {
         const gleich = i > 0 && arr[i - 1].tag === t.tag;
         return `<tr${gleich ? ' class="gd-same"' : ''}><td class="gd-day">${gleich ? '' : esc(DAYS[t.tag] || '')}</td><td class="gd-time">${esc(HD.uhr(t.zeit))}</td>` +
         `<td><div class="gd-name">${t.hervorheben ? '<span class="gd-dot"></span>' : ''}${esc(T(t.name))}</div>` +
@@ -237,16 +245,51 @@
      <figure data-foto="schluessel"> oder <img data-foto="schluessel"> im HTML; data/fotos.json: {fotos: {schluessel: {bild, breite, hoehe, alt, bildtext, titel}}}.
      Gleicher Schluessel an mehreren Stellen (z. B. Gruppenbild der Mitbrueder) = ein Foto fuer alle.
      Bildtext und Beschreibung nur auf den deutschen Seiten; die uebersetzten behalten ihre eigenen. */
+  /* Ueberschrift ueber dem Foto: die letzte Ueberschrift (h1 bis h4) vor dem Foto im selben Reiter bzw. Bereich;
+     steht keine davor, die erste des Bereichs */
+  function ueberschriftVon(el) {
+    const root = el.closest('.tab-pane, section') || el.ownerDocument;
+    const hs = [...root.querySelectorAll('h1, h2, h3, h4')].filter((h) => !h.closest('figure, figcaption'));
+    let davor = null;
+    for (const h of hs) {
+      if (h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) davor = h;
+      else break;
+    }
+    return davor || hs.find((h) => /^H[12]$/.test(h.tagName)) || null;
+  }
+  /* Bis data/fotos.json da ist, bleiben Foto, Ueberschrift und Bildtext unsichtbar (der Platz bleibt),
+     damit nicht kurz der alte Text und das alte Foto aufblitzen */
   async function fotos() {
     const figs = qsa('[data-foto]');
     if (!figs.length) return;
+    const versteckt = [];
+    for (const fig of figs) {
+      const h = ueberschriftVon(fig);
+      const cap = fig.querySelector('figcaption');
+      const img = fig.tagName === 'IMG' ? fig : fig.querySelector('img');
+      for (const el of [h, cap, img]) if (el && !versteckt.includes(el)) versteckt.push(el);
+    }
+    for (const el of versteckt) el.style.visibility = 'hidden';
+    /* Sicherheitsnetz: nach 2 Sekunden wird alles gezeigt, auch wenn die Datei nicht kommt */
+    const frei = () => { for (const el of versteckt) el.style.visibility = ''; };
+    const timer = setTimeout(frei, 2000);
+    try {
+      await fotosEinsetzen(figs);
+    } finally {
+      clearTimeout(timer);
+      /* das neue Bild erst zeigen, wenn es geladen ist (hoechstens 1 Sekunde) */
+      const imgs = versteckt.filter((el) => el.tagName === 'IMG' && !el.complete);
+      await Promise.race([Promise.all(imgs.map((i) => new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }))), new Promise((r) => setTimeout(r, 1000))]);
+      frei();
+    }
+  }
+  async function fotosEinsetzen(figs) {
     const map = ((await load('fotos.json')) || {}).fotos || {};
     for (const fig of figs) {
       const f = map[fig.dataset.foto];
       /* Ueberschrift des Abschnitts (Reiter bzw. Bereich), in dem das Foto steht */
       if (f && LANG === 'de' && String(f.titel || '').trim()) {
-        const pane = fig.closest('.tab-pane, section');
-        const h = pane && pane.querySelector('h1, h2');
+        const h = ueberschriftVon(fig);
         if (h) {
           const first = [...h.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
           if (first) first.textContent = `${f.titel.trim()} `;
@@ -410,6 +453,16 @@
     for (const el of lines) {
       el.textContent = `${T('Pfarrkanzlei')}: ${hours.filter(filled).map((h) => `${T(h.tage)} ${T(h.zeit)}`.trim()).join(' ')}`;
     }
+  }
+
+  /* ---------- Geschichte: Zeittafel (data/geschichte.json: {eintraege: [{jahr, text}]}) ---------- */
+  async function geschichte() {
+    const hosts = qsa('[data-inhalt="geschichte"]');
+    if (!hosts.length) return;
+    const items = ((await load('geschichte.json')).eintraege || []).filter((e) => e && e.jahr && e.text);
+    if (!items.length) return;
+    const html = items.map((e) => `<div class="timeline-item"><div class="timeline-year">${esc(e.jahr)}</div><div class="timeline-text">${esc(T(e.text))}</div></div>`).join('');
+    for (const el of hosts) el.innerHTML = html;
   }
 
   /* ---------- Repertoire des Chores ---------- */
@@ -613,6 +666,58 @@
     }
   }
 
+  /* ---------- Gottesdienstzeiten: Plaene und Aushaenge als Bilder untereinander ----------
+     data/zeiten-bilder.json: {titel, text, bilder: [{bild, breite, hoehe, alt}]}; ein Klick vergroessert (lightbox.js) */
+  async function zeitenBilder() {
+    const hosts = qsa('[data-inhalt="zeiten-bilder"]');
+    if (!hosts.length) return;
+    let d = null;
+    try { d = await load('zeiten-bilder.json'); } catch { d = null; }
+    const list = ((d && d.bilder) || []).filter((b) => b && url(b.bild));
+    for (const el of hosts) {
+      if (!list.length) {
+        el.hidden = true;
+        continue;
+      }
+      el.innerHTML = (d.titel ? `<h3 class="pane-sub">${esc(d.titel)}</h3>` : '') +
+        (d.text ? `<p class="bio-p">${esc(d.text)}</p>` : '') +
+        list.map((b, i) => {
+          const size = b.breite && b.hoehe ? ` width="${HD.num(b.breite, 1200)}" height="${HD.num(b.hoehe, 1600)}"` : '';
+          return `<figure class="zb-fig"><a href="${esc(url(b.bild))}" data-lightbox data-gallery="zeiten" title="Vergrößern">` +
+            `<img src="${esc(url(b.bild))}" alt="${esc(b.alt || `${d.titel || 'Gottesdienstzeiten'}, Bild ${i + 1}`)}"${size} loading="lazy" decoding="async"/></a></figure>`;
+        }).join('');
+      el.hidden = false;
+    }
+  }
+
+  /* ---------- Aspersdorf: Pfarrbriefe und ANSTOSS (Archiv, PDF) ----------
+     data/aspersdorf-archiv.json: {pfarrbriefe: [{datum, titel, datei}], anstoss: [...]}, uebernommen von der alten Seite */
+  async function aspArchiv() {
+    const hosts = qsa('[data-inhalt="asp-archiv"]');
+    if (!hosts.length) return;
+    const data = await load('aspersdorf-archiv.json');
+    const reihen = [['anstoss', 'ANSTOSS – Magazin des Pfarrverbandes'], ['pfarrbriefe', 'Pfarrbriefe 2015–2021']];
+    for (const el of hosts) {
+      const html = reihen.map(([k, titel]) => {
+        const list = (data[k] || []).filter((w) => w && url(w.datei)).sort((a, b) => String(b.datum).localeCompare(String(a.datum)));
+        if (!list.length) return '';
+        const years = [];
+        for (const w of list) {
+          const y = String(w.datum || '').slice(0, 4) || '–';
+          if (!years.length || years[years.length - 1].y !== y) years.push({ y, list: [] });
+          years[years.length - 1].list.push(w);
+        }
+        return `<details class="asp-woche-older"><summary>${esc(titel)} <span>${list.length}</span></summary>` +
+          years.map((g) => `<div class="asp-woche-year"><h4>${esc(g.y)}</h4><ul>` +
+            g.list.map((w) => `<li><a href="${esc(url(w.datei))}" target="_blank" rel="noopener">${esc(w.titel)}</a></li>`).join('') + '</ul></div>').join('') +
+          '</details>';
+      }).join('');
+      if (!html) { el.hidden = true; continue; }
+      el.innerHTML = '<h3 class="pane-sub">Ältere Ausgaben</h3>' + html;
+      el.hidden = false;
+    }
+  }
+
   /* ---------- Aspersdorf: Gottesdienste und besondere Termine ----------
      data/aspersdorf-gottesdienste.json: {regelmaessig: [{tag, zeit, name, hinweis}],
      termine: [{datum, zeit, name, hinweis}]}. Fehlt die Datei, bleibt die Tabelle aus dem HTML.
@@ -623,7 +728,9 @@
     const boxes = qsa('[data-inhalt="asp-termine"]');
     if (!tables.length && !boxes.length) return;
     const data = await load('aspersdorf-gottesdienste.json');
-    const regel = (Array.isArray(data.regelmaessig) ? data.regelmaessig : []).filter((t) => t && t.name && DAYS[t.tag]).sort(byDay);
+    const hjetzt = new Date();
+    const hiso = `${hjetzt.getFullYear()}-${pad(hjetzt.getMonth() + 1)}-${pad(hjetzt.getDate())}`;
+    const regel = (Array.isArray(data.regelmaessig) ? data.regelmaessig : []).filter((t) => t && t.name && DAYS[t.tag] && !(t.datumBis && t.datumBis < hiso)).sort(byDay);
     if (regel.length) {
       for (const el of tables) {
         el.innerHTML = regel.map((t, i, arr) => {
@@ -640,7 +747,7 @@
     const jetzt = new Date();
     const heute = `${jetzt.getFullYear()}-${pad(jetzt.getMonth() + 1)}-${pad(jetzt.getDate())}`;
     const termine = (Array.isArray(data.termine) ? data.termine : [])
-      .filter((t) => t && t.name && HD.isoDate(t.datum) && t.datum >= heute)
+      .filter((t) => t && t.name && t.art !== 'entfaellt' && HD.isoDate(t.datum) && t.datum >= heute)
       .sort((a, b) => String(a.datum).localeCompare(String(b.datum)) || String(a.zeit || '').localeCompare(String(b.zeit || '')));
     for (const el of boxes) {
       if (!termine.length) {
@@ -652,7 +759,7 @@
         const tag = d ? `${HD.WEEKDAYS[d.getDay()]}, ${d.getDate()}. ${HD.MONTHS[d.getMonth()]}` : t.datum;
         return '<li class="asp-termin">' +
           `<div class="asp-termin-when"><span class="asp-termin-date">${esc(tag)}</span>${t.zeit ? `<span class="asp-termin-time">${esc(HD.uhr(t.zeit))}</span>` : ''}</div>` +
-          `<div class="asp-termin-what"><div class="gd-name">${t.art === 'entfaellt' ? `<s>${esc(t.name)}</s> <span class="asp-entfaellt">entfällt</span>` : esc(t.name)}</div>${t.hinweis ? `<div class="gd-note">${rich(t.hinweis)}</div>` : ''}</div></li>`;
+          `<div class="asp-termin-what"><div class="gd-name">${t.art === 'entfaellt' ? `<s>${esc(t.name)}</s> <span class="asp-entfaellt">entfällt</span>` : esc(t.name)}</div>${t.hinweis || t.ort ? `<div class="gd-note">${rich([t.ort, t.hinweis].filter(Boolean).join(' · '))}</div>` : ''}</div></li>`;
       }).join('') + '</ul>';
       el.hidden = false;
     }
@@ -893,7 +1000,7 @@
     await rechtliches().catch(() => { /* Rueckfall: Inhalt aus dem HTML */ });
     await texte().catch(() => { /* Rueckfall: Texte aus dem HTML */ });
     /* Jeder Bereich fuer sich: scheitert einer, bleibt dort der HTML-Inhalt */
-    for (const fn of [gottesdienste, rundenListe, rundeSeite, personen, mitbruderFotos, fotos, kontakt, repertoire, paten, pgr, predigten, aspWochen, aspGottesdienste, friedhof, cds, galerie, rundgang]) {
+    for (const fn of [gottesdienste, rundenListe, rundeSeite, personen, mitbruderFotos, fotos, kontakt, geschichte, repertoire, paten, pgr, predigten, zeitenBilder, aspWochen, aspArchiv, aspGottesdienste, friedhof, cds, galerie, rundgang]) {
       fn().catch(() => { /* Rueckfall: Inhalt aus dem HTML */ });
     }
   });

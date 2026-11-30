@@ -101,7 +101,7 @@
               <label class="adm-label" for="f-cat">Kategorie</label>
               <input class="adm-input" type="text" id="f-cat" list="dl-cat" aria-describedby="f-cat-hint"/>
               <span class="adm-hint" id="f-cat-hint">z. B. Bericht, Kirchenmusik, Konzert, Pfarrleben. Die Kategorie wird im Archiv zum Filtern verwendet.</span>
-              <label class="adm-check"><input type="checkbox" id="f-report"/> Als Bericht kennzeichnen (bis zu 30 Fotos)</label>
+              <label class="adm-check"><input type="checkbox" id="f-report"/> Als Bericht kennzeichnen (beliebig viele Fotos)</label>
             </div>
             <div class="adm-field full">
               <label class="adm-label" for="f-title">Titel<span class="adm-req">Pflichtfeld</span></label>
@@ -154,7 +154,7 @@
 
         <fieldset class="adm-fs">
           <legend>Fotos (Bildergalerie)</legend>
-          <p class="adm-hint adm-fs-lead">Erscheinen im Fenster der Meldung als Bildergalerie wie auf Facebook und lassen sich dort groß durchblättern. Bei einem <b>Bericht</b> (Häkchen bei der Kategorie) bis zu 30 Fotos, sonst bis zu 5. Ohne eigenes Bild oben zeigt die Karte das erste Foto.</p>
+          <p class="adm-hint adm-fs-lead">Erscheinen im Fenster der Meldung als Bildergalerie wie auf Facebook und lassen sich dort groß durchblättern. Bei einem <b>Bericht</b> (Häkchen bei der Kategorie) beliebig viele Fotos, sonst bis zu 5. Ohne eigenes Bild oben zeigt die Karte das erste Foto.</p>
           <div class="adm-ph-list" id="nv-photos"></div>
           <div class="adm-progress" id="nv-ph-progress" role="status" aria-live="polite" hidden>
             <span class="adm-progress-text"></span>
@@ -191,7 +191,7 @@
             <div class="adm-field full">
               <label class="adm-label" for="f-details">Beschreibung</label>
               <textarea class="adm-input" id="f-details" rows="5" aria-describedby="f-details-hint"></textarea>
-              <span class="adm-hint" id="f-details-hint">Ein Absatz pro Zeile.</span>
+              <span class="adm-hint" id="f-details-hint">Ein Absatz pro Zeile; eine neue Zeile im selben Absatz mit Umschalt+Enter oder dem Knopf „Neue Zeile“.</span>
             </div>
             <details class="adm-fold sub adm-field full" data-fold="auto">
               <summary>Schaltfläche <span class="adm-fold-meta"></span></summary>

@@ -6,7 +6,7 @@
    diese Woche …" mit Kerze; je Tag Wochentag, Datum, Uhrzeit, Bezeichnung (Vorabendmesse mit
    "(VA)"), rechts das Kirchenjahr bzw. der Heilige des Tages; darunter Intention ("für …"),
    LK, KH, Ministranten und die Lesungen L1, L2, Ev und eine fette Zusatzzeile. Am 1. Advent
-   das Band "Beginn des Kirchenjahres". Ausgefallene Gottesdienste stehen nicht auf dem Blatt.
+   das Band "Beginn des Kirchenjahres". Ausgefallene Gottesdienste und Hinweise stehen nicht auf dem Blatt.
    - Monatsblatt.html(data, jahr, monat, heiligen): das Blatt als HTML (Vorschau in der
      Verwaltung; Drucken bzw. "Als PDF speichern" druckt nur das Blatt, css/monatsblatt.css)
    - Monatsblatt.toWord(data, jahr, monat, heiligen): dasselbe als Word-Datei (.docx, A5, mit
@@ -90,7 +90,9 @@
             fett: tag.fett && messe,
             va: AD.isVA(it),
             rechts: i === rechtsBei ? rechtsVon(tag.iso, it, d, heiligen, messeAm) : (clean(d.rechts) && clean(d.rechts) !== '-' ? clean(d.rechts).split(/\s*\|\s*/) : []),
-            sub: clean(it.sub) && !it.regel ? clean(it.sub) : '',
+            /* ohne Hinweise (die stehen nur auf der Website): Ort, Zelebrant, Musik */
+            sub: [clean(d.ort) || clean(it.d && it.d.ort), clean(d.zelebrant || (it.d && it.d.zelebrant)) ? `Z: ${clean(d.zelebrant || it.d.zelebrant)}` : '',
+              clean(d.musik || (it.d && it.d.musik)) ? `♫ ${clean(d.musik || it.d.musik)}` : ''].filter(Boolean).join(' · '),
             fuer: clean(d.fuer) ? `für ${clean(d.fuer).replace(/^für\s+/i, '')}` : '',
             links: [messe || d.lk ? ['LK', clean(d.lk)] : null, d.kh ? ['KH', clean(d.kh)] : null, d.mini ? ['Ministrant/inn/en', clean(d.mini)] : null].filter(Boolean),
             lesung: [d.l1 ? ['L1', clean(d.l1)] : null, d.l2 ? ['L2', clean(d.l2)] : null, d.ev ? ['Ev', clean(d.ev)] : null].filter(Boolean),

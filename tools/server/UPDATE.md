@@ -102,6 +102,17 @@ nginx -t && systemctl reload nginx
 
 Wurde sie angepasst, dort nur die zwei Stellen ändern: in `map $uri $aug_cache` die Zeile für Bilder auf `"public, no-cache"` und `add_header Cache-Control $aug_cache always;` ohne `always`. Bei Apache in `apache.conf` den Block `<FilesMatch "\.(webp|png|…)$">` auf `Header set Cache-Control "public, no-cache"` setzen, dann `apache2ctl configtest && systemctl reload apache2`. Hinter Cloudflare danach einmal Caching → Purge Everything.
 
+## 6. Eigene Seite „nicht gefunden“ (einmalig, ab November 2026)
+
+Unbekannte Adressen zeigen jetzt statt der nackten Fehlermeldung des Webservers die Seite `404.html` im Stil der Website (mit Menü und Wegen zu Gottesdiensten, Kalender, Kirchenmusik und Kontakt). Dafür braucht der Server eine Zeile in seiner Konfiguration. Wurde sie nie von Hand angepasst, die neuen Fassungen übernehmen (nginx):
+
+```bash
+cp {{ORDNER}}/server/nginx.conf /etc/nginx/sites-available/augustinerkirche
+nginx -t && systemctl reload nginx
+```
+
+Wurde sie angepasst, im `server { … }`-Block von `augustinerkirche` (und ebenso in `augustinerkirche-verwaltung`) vor den `location`-Regeln ergänzen: `error_page 404 /404.html;`. Bei Apache im `<VirtualHost>` nach `DocumentRoot`: `ErrorDocument 404 /404.html`. Danach `nginx -t && systemctl reload nginx` bzw. `apache2ctl configtest && systemctl reload apache2`. Ohne die Zeile funktioniert alles wie bisher, nur mit der schlichten Fehlerseite.
+
 ## Neue Inhalte vom PC auf den Server
 
 Inhalte, die auf dem PC entstanden sind (zum Beispiel neue Fotos), kommen nicht mit dem Update-Paket. Am besten gleich in der Verwaltung auf dem Server eintragen. Einzelne Dateien lassen sich auch gezielt kopieren, aber nur, wenn sie auf dem Server seither niemand geändert hat (sonst geht das dort Geänderte verloren):

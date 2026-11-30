@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="../css/style.css"/>
 <link rel="stylesheet" href="../css/admin.css"/>
 <script src="../js/gemeinsam/hochaemter-data.js"></script>
+<script src="../js/gemeinsam/kalender-daten.js"></script>
 <script src="../js/admin/admin.js"></script>
 <script src="../js/admin/admin-termine.js" defer></script>
 </head>
@@ -74,15 +75,23 @@
           <input class="adm-input" type="date" id="f-bis" aria-describedby="f-bis-hint"/>
           <span class="adm-hint" id="f-bis-hint">Leer lassen, wenn der Termin an einem Tag ist.</span>
         </div>
-        <div class="adm-field">
+        <div class="adm-field" id="f-time-field">
           <label class="adm-label" for="f-time">Beginn</label>
           <input class="adm-input" type="time" id="f-time" aria-describedby="f-time-hint"/>
           <span class="adm-hint" id="f-time-hint">Leer lassen, wenn es keine feste Uhrzeit gibt.</span>
         </div>
-        <div class="adm-field">
+        <div class="adm-field" id="f-end-field">
           <label class="adm-label" for="f-end">Ende <span class="adm-opt">vor dem Beginn = am nächsten Tag</span></label>
           <input class="adm-input" type="time" id="f-end" aria-describedby="f-end-next"/>
           <span class="adm-next-day" id="f-end-next" hidden>endet am nächsten Tag</span>
+        </div>
+        <div class="adm-field" id="f-nach-field" hidden>
+          <label class="adm-label" for="f-nach">Anschließend an<span class="adm-req">Pflichtfeld</span></label>
+          <select class="adm-input" id="f-nach" aria-describedby="f-nach-hint"></select>
+          <span class="adm-hint" id="f-nach-hint">Der Termin am selben Tag, nach dem dieser stattfindet. Zuerst das Datum wählen.</span>
+        </div>
+        <div class="adm-field full">
+          <label class="adm-check"><input type="checkbox" id="f-anschl"/>Ohne Uhrzeit, „anschließend“ an einen Termin am selben Tag (z. B. nach dem Hochamt)</label>
         </div>
         <div class="adm-field">
           <label class="adm-label" for="f-wdh">Wiederholung</label>
@@ -133,9 +142,10 @@
             <option value="Hochamt"></option>
             <option value="Gottesdienst"></option>
             <option value="Konzert"></option>
+            <option value="Ohne Kategorie"></option>
             <option value="Sonstiges"></option>
           </datalist>
-          <span class="adm-hint" id="f-art-hint">Aus der Liste wählen oder selbst etwas eintragen. Hochamt, Gottesdienst und Konzert erscheinen im Kalender bei diesen Gruppen, alles andere unter Veranstaltungen.</span>
+          <span class="adm-hint" id="f-art-hint">Aus der Liste wählen oder selbst etwas eintragen. Hochamt, Gottesdienst und Konzert erscheinen im Kalender bei diesen Gruppen, „Ohne Kategorie“ (z. B. Kanzleistunden) ohne Gruppe, alles andere unter Veranstaltungen.</span>
         </div>
         <div class="adm-field">
           <label class="adm-label" for="f-ort">Ort</label>
@@ -151,9 +161,10 @@
           <span class="adm-hint" id="f-text-hint">Klappt im Kalender auf, wenn man den Termin antippt. E-Mail-Adressen werden automatisch verlinkt.</span>
         </div>
         <div class="adm-field full">
-          <label class="adm-label" for="f-link">Link für mehr Infos</label>
-          <input class="adm-input" type="text" id="f-link" inputmode="url" placeholder="z. B. www.augustiner.at oder pages/runden/senioren.html" aria-describedby="f-link-hint"/>
-          <span class="adm-hint" id="f-link-hint">Optional. Eine andere Website oder eine Seite dieser Website.</span>
+          <label class="adm-label" for="f-seite">Link für mehr Infos <span class="adm-opt">freiwillig</span></label>
+          <select class="adm-input" id="f-seite" aria-describedby="f-link-hint"></select>
+          <input class="adm-input" type="text" id="f-link" inputmode="url" placeholder="z. B. www.augustiner.at" aria-label="Adresse der anderen Website" hidden/>
+          <span class="adm-hint" id="f-link-hint">Eine Seite dieser Website, oder „Andere Website …“ und die Adresse eintragen.</span>
         </div>
       </div>
     </fieldset>

@@ -5,13 +5,17 @@
    eigene Termine, js/gemeinsam/kalender-daten.js), Woche für Woche. Dazu trägst du die Einzelheiten
    der Woche ein, gespeichert in data/wochenkalender.json:
    {"tage": [{datum, tag, heilige: [], termine: [{zeit, anschliessend, nach, name, zusatz,
-   zelebrant, musik, ort, hinweis, art, entfaellt}]}],
+   ende, zelebrant, musik, ort, hinweis, art, entfaellt}]}],
    "wochen": [{montag, bild, breite, hoehe}]}
    - je Tag Tagesbezeichnung und Heilige und Gedenktage
    - je Termin Zelebrant, Musik, Ort und Hinweis; ein Eintrag ersetzt den Termin des Kalenders
      um dieselbe Uhrzeit, ein Termin, den es dort nicht gibt, kommt neu dazu
-   - kein Löschen und Kopieren: ein Termin "entfällt", dann steht er nicht im Wochenkalender
-     und ist hier durchgestrichen
+   - neu eintragen lassen sich hier nur einmalige Gottesdienste (Messe, Hochamt, Tagzeitenliturgie);
+     alles andere und alles Regelmäßige kommt unter Veranstaltungen (admin/termine.html)
+   - Löschen nur für Einträge des Wochenkalenders: ein Termin "Nur im Wochenkalender" verschwindet,
+     bei "Angaben ergänzt" fallen die Ergänzungen weg und der Termin des Kalenders steht wieder da;
+     Termine aus dem übrigen Kalender "entfallen", dann stehen sie nicht im Wochenkalender
+     und sind hier durchgestrichen
    - je Woche ein Bild (z. B. der gedruckte Wochenkalender), auf der Website rechts neben dem
      Wochenueberblick (js/seiten/woche.js); die Bilder liegen in assets/img/wochenkalender/
    Benoetigt js/gemeinsam/hochaemter-data.js, js/gemeinsam/kalender-daten.js und js/admin/admin.js.
@@ -46,7 +50,7 @@
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const dayOf = (d) => tage.find((x) => x.datum === d) || null;
   const weekIsos = () => Array.from({ length: 8 }, (_, i) => iso(addDays(monday, i - 1)));
-  const whenOf = (it) => it.time || it.label || '';
+  const whenOf = (it) => (it.time ? `${it.time}${it.ende ? ` – ${it.ende}` : ''}` : it.label || '');
   /* Platz des Termins im Tag: Uhrzeit, bei "anschließend" die Uhrzeit davor mit ~ */
   const slotOfTermin = (t) => (HD.isoTime(t.zeit) ? HD.isoTime(t.zeit) : `${HD.isoTime(t.nach)}~`);
   const slotOfItem = (it) => it.time || it.sort || '';
@@ -56,6 +60,9 @@
     KD.refresh(BASE);
     items = await KD.load(BASE, { all: true });
   }
+
+  /* Was der Löschen-Knopf tut: nur für Einträge des Wochenkalenders, sonst null */
+  const delInfo = (it) => (it && it.src === 'wk' ? { text: it.from ? 'Ergänzungen entfernen' : 'Löschen' } : null);
   async function load() {
     try {
       const d = await A.readJSON(PATH);
@@ -77,6 +84,7 @@
   /* ---------- Anzeige ---------- */
   function rowHTML(day, it, i) {
     const off = it.hidden;
+    const del = delInfo(it);
     const chips = [
       `<span class="adm-chip">${esc(GROUP[it.group] || 'Termin')}</span>`,
       it.src === 'wk' ? `<span class="adm-chip">${it.from ? 'Angaben ergänzt' : 'Nur im Wochenkalender'}</span>` : `<span class="adm-chip past">${esc(FROM[it.src] || 'Kalender')}</span>`,
@@ -91,8 +99,15 @@
           (it.sub ? `<span class="adm-row-meta">${esc(it.sub)}</span>` : '') +
           chips +
         '</span>' +
-        `<span class="adm-row-time">${esc(whenOf(it))}</span>` +
-      '</button></li>';
+      '</button>' +
+      '<div class="adm-row-actions">' +
+        `<button type="button" class="adm-act icon" data-act="edit" data-day="${day}" data-i="${i}" aria-label="Bearbeiten: ${esc(it.title)}" title="Bearbeiten">${icon('edit')}</button>` +
+        (del
+          ? `<button type="button" class="adm-act icon danger" data-act="del" data-i="${i}" aria-label="${del.text}: ${esc(it.title)}" title="${del.text}">${icon('trash')}</button>`
+          : '') +
+      '</div>' +
+      /* Uhrzeit hinter Stift und Papierkorb */
+      `<span class="adm-row-time wk-row-time">${esc(whenOf(it))}</span></li>`;
   }
 
   function render() {
@@ -127,7 +142,7 @@
           `<h3 class="adm-group-title" style="margin:0">${esc(HD.WEEKDAYS[dt.getDay()])}, ${dt.getDate()}. ${esc(m[dt.getMonth()])}</h3>` +
           '<span>' +
             `<button type="button" class="adm-act" data-act="day" data-day="${d}">${icon('edit')}Tag</button> ` +
-            `<button type="button" class="adm-act" data-act="new" data-day="${d}">${icon('plus')}Termin</button>` +
+            `<button type="button" class="adm-act" data-act="new" data-day="${d}">${icon('plus')}Gottesdienst</button>` +
           '</span></div>' +
         `<p class="adm-hint" style="margin:.2rem 0 .6rem">${info || autoInfo ? [info ? HD.formatText(info) : '', autoInfo].filter(Boolean).join(' · ') : 'Keine Tagesbezeichnung'}</p>` +
         (its.length
@@ -280,38 +295,11 @@
     const on = $('te-anschl').checked;
     $('te-nach-field').hidden = !on;
     $('te-zeit-field').hidden = on;
-    syncWdh();
+    $('te-ende-field').hidden = on;
   }
-  /* Wiederholung: nur mit Uhrzeit (nicht "anschließend") */
-  function syncWdh() {
-    const on = $('te-anschl').checked;
-    if (on) $('te-wdh').value = '';
-    $('te-wdh').disabled = on;
-    const v = $('te-wdh').value;
-    $('te-wdh-bis-wrap').hidden = !v;
-    $('te-wdh-n-wrap').hidden = v !== 'monat';
-    $('te-wdh-hint').hidden = !v;
-  }
-  const ART_TEXT = { gottesdienst: 'Gottesdienst', hochamt: 'Hochamt', tagzeit: 'Tagzeitenliturgie', runde: 'Runden', veranstaltung: 'Veranstaltung' };
-  /* Regelmäßiger Termin: kommt unter Veranstaltungen (data/termine.json) und steht dann in jedem Wochenkalender */
-  async function saveRegelmaessig(t, wv, ns, wdhBis) {
-    const data = await A.readJSON('data/termine.json');
-    const list = Array.isArray(data && data.termine) ? data.termine : [];
-    const titel = t.zusatz ? `${t.name} (${t.zusatz})` : t.name;
-    list.push({
-      datum: editDay, bis: '', zeit: t.zeit, ende: '', art: ART_TEXT[t.art] || 'Veranstaltung', titel, ort: t.ort || '',
-      text: '', link: '',
-      wdh: wv === 'woche' ? 'woche' : ['1', '2', '3', '4', '5', 'L'].filter((n) => ns.includes(n)).join(','),
-      ...(wdhBis ? { wdhBis } : {})
-    });
-    list.sort((a, b) => `${a.datum}${a.zeit || '99'}`.localeCompare(`${b.datum}${b.zeit || '99'}`));
-    const direct = await A.saveJSON('data/termine.json', { ...data, termine: list });
-    await loadItems();
-    render();
-    const note = `Regelmäßiger Termin gespeichert: ${titel}.`;
-    A.toast(direct ? note : `${note} Bitte unten die Datei herunterladen.`);
-    A.log(note);
-  }
+  /* Neu nur einmalige Gottesdienste; Runden und Veranstaltungen gibt es nur beim Bearbeiten
+     eines Termins, der schon im Kalender steht */
+  const NEU_ARTEN = ['gottesdienst', 'hochamt', 'tagzeit'];
   function openTermin(d, it) {
     editDay = d;
     editItem = it || null;
@@ -319,31 +307,38 @@
     form.reset();
     A.clearErrors(form);
     const x = it ? it.d || {} : { art: 'gottesdienst', name: 'Heilige Messe' };
-    $('te-new').style.display = it ? 'none' : 'contents';
     $('te-when-text').hidden = !it;
     $('te-when-text').textContent = it ? (it.label ? `Anschließend, nach ${it.sort.slice(0, -1)} Uhr` : `${it.time} Uhr`) : '';
     $('te-zeit').value = '18:30';
     $('te-anschl').checked = false;
     fillNach(d);
     syncAnschl();
+    /* bestehender Termin: Beginn bleibt (daran erkennt man ihn), das Ende lässt sich ändern */
+    if (it) $('te-zeit-field').hidden = $('te-nach-field').hidden = true;
+    $('te-anschl-wrap').hidden = !!it;
+    $('te-ende-field').hidden = !!(it && it.label);
+    $('te-ende').value = (it && it.ende) || '';
+    document.querySelectorAll('#te-art option').forEach((o) => { o.hidden = o.disabled = !it && !NEU_ARTEN.includes(o.value); });
+    $('te-new-hint').hidden = !!it;
     $('te-art').value = x.art || 'veranstaltung';
     $('te-name').value = x.name || '';
     $('te-zusatz').value = x.zusatz || '';
     $('te-zel').value = x.zelebrant || '';
     $('te-ort').value = x.ort || '';
+    $('te-intention').value = x.intention || '';
     $('te-musik').value = x.musik || '';
     $('te-hinweis').value = x.hinweis || '';
+    $('te-seite').value = A.seiten.bekannt(x.seite) ? x.seite : '';
     $('te-off').checked = !!(it && it.hidden);
     /* Samstag: gehört der Termin zum Sonntag danach? */
     $('te-so-field').hidden = HD.dateFromIso(d).getDay() !== 6;
     $('te-so').checked = !!(it && it.zumSonntag);
-    /* Wiederholung nur bei einem neuen Termin */
-    $('te-wdh-fs').hidden = !!it;
-    $('te-wdh').value = '';
-    $('te-wdh-bis').value = '';
-    document.querySelectorAll('#te-wdh-n-wrap [data-n]').forEach((c) => { c.checked = false; });
-    syncWdh();
-    $('te-dlg-tag').textContent = it ? 'Termin bearbeiten' : 'Neuer Termin';
+    /* Löschen: nur was im Wochenkalender eingetragen ist */
+    const del = $('te-delete');
+    const di = delInfo(it);
+    del.style.display = di ? '' : 'none';
+    del.lastChild.textContent = di ? di.text : 'Löschen';
+    $('te-dlg-tag').textContent = it ? 'Termin bearbeiten' : 'Neuer Gottesdienst';
     $('te-dlg-title').textContent = A.fmtDate(d);
     A.openDialog($('te-dlg'), { isDirty: () => A.snapshot(form) !== teSnap });
     teSnap = A.snapshot(form);
@@ -365,40 +360,38 @@
       zeit = HD.isoTime($('te-zeit').value);
       if (!zeit) errors.push([$('te-zeit'), 'Bitte die Uhrzeit eintragen oder „anschließend“ wählen.']);
     }
+    const beginn = zeit || (editItem && editItem.time) || '';
+    const ende = beginn ? HD.isoTime($('te-ende').value) : '';
+    if (ende && ende === beginn) errors.push([$('te-ende'), 'Das Ende ist gleich wie der Beginn. Bitte ändern oder leer lassen.']);
     if (!name) errors.push([$('te-name'), 'Bitte eine Bezeichnung eintragen, z. B. Heilige Messe.']);
     const t = { zeit };
     if (nach) Object.assign(t, { anschliessend: true, nach });
-    const wv = editItem ? '' : $('te-wdh').value;
-    const ns = [...document.querySelectorAll('#te-wdh-n-wrap [data-n]')].filter((c) => c.checked).map((c) => c.dataset.n);
-    const wdhBis = HD.isoDate($('te-wdh-bis').value);
-    if (wv === 'monat' && !ns.length) errors.push([$('te-wdh'), 'Bitte ankreuzen, an welchem Wochentag im Monat (z. B. 1.).']);
-    if (wv && wdhBis && wdhBis < editDay) errors.push([$('te-wdh-bis'), 'Das Ende der Wiederholung liegt vor dem Datum.']);
-    if (!editItem && !errors.length && items.some((it) => (it.orgDate || it.date) === editDay && slotOfItem(it) === slotOfTermin(t))) {
-      errors.push([$(nach ? 'te-nach' : 'te-zeit'), 'Dafür gibt es schon einen Termin. Klicke ihn in der Liste an, um ihn zu ergänzen.']);
+    else if (ende) t.ende = ende;
+    if (!editItem && !NEU_ARTEN.includes($('te-art').value)) errors.push([$('te-art'), 'Hier nur Gottesdienste eintragen. Andere Termine bitte unter Veranstaltungen.']);
+    /* Gibt es zur gleichen Zeit schon einen Termin, kommt der neue zusätzlich dazu ("extra");
+       nur derselbe Name zur selben Zeit ist doppelt */
+    const sameSlot = editItem ? [] : items.filter((it) => (it.orgDate || it.date) === editDay && slotOfItem(it) === slotOfTermin(t));
+    if (!errors.length && sameSlot.some((it) => clean(it.d && it.d.name).toLowerCase() === name.toLowerCase())) {
+      errors.push([$('te-name'), 'Diesen Termin gibt es zu dieser Zeit schon. Klicke ihn in der Liste an, um ihn zu ergänzen.']);
     }
     if (errors.length) {
       A.showErrors(form, errors);
       return;
     }
     t.name = name;
-    for (const [k, id] of [['zusatz', 'te-zusatz'], ['zelebrant', 'te-zel'], ['musik', 'te-musik'], ['ort', 'te-ort'], ['hinweis', 'te-hinweis']]) {
+    for (const [k, id] of [['zusatz', 'te-zusatz'], ['zelebrant', 'te-zel'], ['intention', 'te-intention'], ['musik', 'te-musik'], ['ort', 'te-ort'], ['hinweis', 'te-hinweis']]) {
       const v = clean($(id).value);
       if (v) t[k] = v;
     }
     t.art = $('te-art').value;
+    if ($('te-seite').value) t.seite = $('te-seite').value;
     if ($('te-off').checked) t.entfaellt = true;
-    if (wv) {
-      try {
-        await saveRegelmaessig(t, wv, ns, wdhBis);
-        $('te-dlg').close();
-      } catch (err) {
-        A.toast(`Speichern nicht möglich: ${err.message}`, 'err');
-      }
-      return;
-    }
     if (!$('te-so-field').hidden && $('te-so').checked) t.zumSonntag = true;
     const { next, day } = withDay(editDay);
-    const i = day.termine.findIndex((x) => slotOfTermin(x) === slotOfTermin(t));
+    if (editItem ? editItem.extra : sameSlot.length) t.extra = true;
+    /* zusätzliche Termine (extra) erkennt man an Zeit und Name, die übrigen an der Zeit allein */
+    const oldName = editItem && editItem.d ? editItem.d.name : null;
+    const i = day.termine.findIndex((x) => slotOfTermin(x) === slotOfTermin(t) && !!x.extra === !!t.extra && (!t.extra || x.name === oldName));
     if (i >= 0) day.termine[i] = t;
     else day.termine.push(t);
     try {
@@ -406,6 +399,33 @@
       $('te-dlg').close();
     } catch (err) {
       A.toast(`Speichern nicht möglich: ${err.message}`, 'err');
+    }
+  }
+
+  /* Löschen aus dem Fenster oder direkt aus der Liste */
+  async function deleteTermin(it, d) {
+    const info = delInfo(it);
+    if (!info) return;
+    const name = it.d ? it.d.name : '';
+    const back = it.from ? `<br><br>Der Termin aus ${esc(FROM[it.from] || 'dem Kalender')} steht dann wieder ohne diese Angaben da.` : '';
+    const ok = await A.confirmBox({
+      title: it.from ? 'Ergänzungen entfernen?' : 'Termin löschen?',
+      html: `<strong>${esc(it.title)}</strong><br>${esc(label(d))}, ${esc(whenOf(it))}${back}`,
+      ok: it.from ? 'Entfernen' : 'Löschen', danger: true
+    });
+    if (!ok) return;
+    const { next, day } = withDay(d);
+    const i = day.termine.findIndex((x) => x && slotOfTermin(x) === slotOfItem(it) && !!x.extra === !!it.extra && x.name === name);
+    if (i < 0) {
+      A.toast('Der Termin wurde im Wochenkalender nicht gefunden.', 'err');
+      return;
+    }
+    day.termine.splice(i, 1);
+    try {
+      await store(next, `${it.from ? 'Ergänzungen entfernt' : 'Gelöscht'}: ${label(d)}, ${whenOf(it) || 'anschließend'} · ${name}.`);
+      if ($('te-dlg').open) $('te-dlg').close();
+    } catch (err) {
+      A.toast(`Löschen nicht möglich: ${err.message}`, 'err');
     }
   }
 
@@ -428,10 +448,11 @@
       if (v) go(mondayOf(HD.dateFromIso(v)));
     });
     $('te-anschl').addEventListener('change', syncAnschl);
-    $('te-wdh').addEventListener('change', syncWdh);
     $('wk-bild-file').addEventListener('change', (ev) => onBild(ev.target.files[0]));
     $('wk-bild-del').addEventListener('click', removeBild);
+    $('te-seite').innerHTML = A.seiten.options('– keine eigene (wie im Kalender) –');
     $('te-form').addEventListener('submit', saveTermin);
+    $('te-delete').addEventListener('click', () => deleteTermin(editItem, editDay));
     $('td-form').addEventListener('submit', saveDay);
     /* Heilige aus dem Heiligenkalender ins Feld uebernehmen (zum Ergaenzen oder Aendern) */
     $('td-auto').addEventListener('click', (ev) => {
@@ -449,6 +470,10 @@
       if (act === 'edit') {
         const it = items[Number(b.dataset.i)];
         openTermin(it.orgDate || day, it);
+      }
+      if (act === 'del') {
+        const it = items[Number(b.dataset.i)];
+        deleteTermin(it, it.orgDate || it.date);
       }
     });
     A.guard(() => ($('te-dlg').open && A.snapshot($('te-form')) !== teSnap) || ($('td-dlg').open && A.snapshot($('td-form')) !== tdSnap));

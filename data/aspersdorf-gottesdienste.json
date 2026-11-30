@@ -134,6 +134,96 @@
       "zeit": "09:00",
       "name": "Heilige Messe",
       "hinweis": ""
+    },
+    {
+      "datum": "2026-11-28",
+      "zeit": "17:00",
+      "name": "Heilige Messe",
+      "hinweis": "mit Adventkranz-Segnung und dem Aspersdorfer Chor"
+    },
+    {
+      "datum": "2026-12-03",
+      "zeit": "16:00",
+      "name": "Nikolaus-Feier",
+      "hinweis": "Der hl. Nikolaus kommt in die Pfarrkirche. || Anschließend Nikolaus-Jause im und vorm Pfarrhaus."
+    },
+    {
+      "datum": "2026-12-08",
+      "zeit": "08:30",
+      "name": "Heilige Messe | Hochfest der Erwählung Mariens",
+      "hinweis": ""
+    },
+    {
+      "datum": "2026-12-12",
+      "zeit": "17:00",
+      "name": "Heilige Messe",
+      "hinweis": "Vorabendmesse"
+    },
+    {
+      "datum": "2026-12-14",
+      "zeit": "17:30",
+      "name": "Rosenkranz | Beichtgelegenheit",
+      "hinweis": ""
+    },
+    {
+      "datum": "2026-12-14",
+      "zeit": "18:00",
+      "name": "Heilige Messe",
+      "hinweis": ""
+    },
+    {
+      "datum": "2026-12-14",
+      "zeit": "19:00",
+      "name": "Sprechstunde des Pfarrvikars (bis 19:30 Uhr)",
+      "hinweis": ""
+    },
+    {
+      "datum": "2026-12-24",
+      "zeit": "10:00",
+      "name": "Das Friedenslicht aus Betlehem steht in der Pfarrkirche zur Abholung bereit.",
+      "hinweis": ""
+    },
+    {
+      "datum": "2026-12-24",
+      "zeit": "20:30",
+      "name": "Christmette",
+      "hinweis": ""
+    },
+    {
+      "datum": "2026-12-25",
+      "zeit": "08:30",
+      "name": "Heilige Messe",
+      "hinweis": ""
+    },
+    {
+      "datum": "2026-12-26",
+      "zeit": "08:30",
+      "name": "Heilige Messe",
+      "hinweis": ""
+    },
+    {
+      "datum": "2026-12-31",
+      "zeit": "16:00",
+      "name": "Jahresschluss-Andacht",
+      "hinweis": ""
+    },
+    {
+      "datum": "2027-01-01",
+      "zeit": "10:00",
+      "name": "Heilige Messe",
+      "hinweis": "zum Jahresbeginn"
+    },
+    {
+      "datum": "2027-01-06",
+      "zeit": "08:30",
+      "name": "Heilige Messe",
+      "hinweis": "mit Aussendung der Sternsinger"
+    },
+    {
+      "datum": "2027-01-09",
+      "zeit": "17:00",
+      "name": "Heilige Messe",
+      "hinweis": ""
     }
   ],
   "details": {
@@ -237,11 +327,135 @@
       "ev": "Joh 5,24-29",
       "zusatz": "Gräber-Gang & Gräber-Segnung",
       "rechts": "Allerseelen"
+    },
+    "2026-12-03 18:00 Heilige Messe": {
+      "ev": "Mt 7,21.24-27",
+      "l1": "Jes 26,1-6",
+      "fuer": "+ Franz und Franziska Mattes"
+    },
+    "2026-12-06 08:30 Heilige Messe": {
+      "fuer": "+ Gattin Maria Wiehart",
+      "lk": "Rauchberger, Weiß",
+      "kh": "Spitzer",
+      "mini": "I",
+      "l1": "Jes 40,1-5.9-11",
+      "l2": "2 Petr 3,8-14",
+      "ev": "Mk 1,1-8",
+      "rechts": "2. Adventsonntag"
+    },
+    "2026-12-08 08:30 Heilige Messe": {
+      "fuer": "+ Maria Zeinler von Traude",
+      "lk": "Hudelist, Niedermayer",
+      "kh": "Weber",
+      "mini": "I + II",
+      "l1": "Gen 3,9-15.20",
+      "l2": "Eph 1,3-6.11-12",
+      "ev": "Lk 1,26-38"
+    },
+    "2026-12-10 18:00 Heilige Messe": {
+      "l1": "Jes 41,13-20 | Jes 7,10-14",
+      "ev": "Mt 11,7b.11-15 | Lk 1,26-38"
+    },
+    "2026-12-12 17:00 Heilige Messe": {
+      "lk": "Lechner-Fent, Rockenbauer",
+      "kh": "Spitzer",
+      "mini": "II",
+      "l1": "Jes 61,1-2a.10-11",
+      "l2": "1 Thess 5,16-24",
+      "ev": "Joh 1,6-8.19-28"
+    },
+    "2026-12-14 18:00 Heilige Messe": {
+      "l1": "Num 24,2-7.15-17a",
+      "ev": "Mt 21,23-27"
+    },
+    "2026-12-20 08:30 Heilige Messe": {
+      "lk": "Strobach, Weber S.",
+      "kh": "Weber",
+      "mini": "I",
+      "l1": "2 Sam 7,1-5.8b-12.14a.16",
+      "l2": "Röm 16,25-27",
+      "ev": "Lk 1,26-38"
+    },
+    "2026-12-24 20:30 Christmette": {
+      "fuer": "+ Eltern Franz und Franziska Mattes",
+      "lk": "Hudelist, Niedermayer",
+      "kh": "Spitzer",
+      "mini": "I + II",
+      "l1": "Jes 9,1-6",
+      "l2": "Tit 2,11-14",
+      "ev": "Lk 2,1-14"
+    },
+    "2026-12-25 08:30 Heilige Messe": {
+      "fuer": "+ Leopold und Maria Pfabigan",
+      "lk": "Rauchberger, Weiß",
+      "kh": "Weber",
+      "mini": "I + II",
+      "l1": "Jes 62,11-12 | 52,7-10",
+      "l2": "Tit 3,4-7 | Hebr 1,1-6",
+      "ev": "Lk 2,15-20 | Joh 1,1-18"
+    },
+    "2026-12-26 08:30 Heilige Messe": {
+      "lk": "Strobach S., Weber S.",
+      "kh": "Spitzer",
+      "mini": "I + II",
+      "l1": "Sir 51,1-8",
+      "l2": "Apg 6,8-10; 7,54-60",
+      "ev": "Mt 10,17-22"
+    },
+    "2026-12-27 08:30 Heilige Messe": {
+      "lk": "Lechner-Fent, Rockenbauer",
+      "kh": "Weber",
+      "mini": "II",
+      "l1": "Sir 3,2-6.12-14 | Gen 15,1-6; 21,1-3",
+      "l2": "Kol 3,12-21 | Hebr 11,8.11-12.17-19",
+      "ev": "Lk 2,22-40"
+    },
+    "2026-12-31 16:00 Jahresschluss-Andacht": {
+      "lk": "Hudelist",
+      "mini": "I + II"
+    },
+    "2027-01-01 10:00 Heilige Messe": {
+      "fuer": "die Pfarrgemeinde - zum Jahresbeginn",
+      "lk": "Rauchberger, Weiß",
+      "kh": "Spitzer",
+      "mini": "I + II",
+      "l1": "Num 6,22-27",
+      "l2": "Gal 4,4-7",
+      "ev": "Lk 2,16-21"
+    },
+    "2027-01-03 08:30 Heilige Messe": {
+      "lk": "Strobach, Weber S.",
+      "kh": "Weber",
+      "mini": "I",
+      "l1": "Sir 24,1-2.8-12",
+      "l2": "Eph 1,3-6.15-18",
+      "ev": "Joh 1,1-18"
+    },
+    "2027-01-06 08:30 Heilige Messe": {
+      "fuer": "+ Maria Wiehart",
+      "mini": "I + II",
+      "l1": "Jes 60,1-6",
+      "l2": "Eph 3,2-3a.5-6",
+      "ev": "Mt 2,1-12"
+    },
+    "2027-01-09 17:00 Heilige Messe": {
+      "fuer": "+ Eltern Anna und Karl Altenburger",
+      "mini": "I",
+      "l1": "Jes 42,5a.1-4.6-7 | 55,1-11",
+      "l2": "Apg 10,34-38 | 1 Joh 5,1-9",
+      "ev": "Mk 1,7-11"
     }
   },
   "licht": {
     "2026-10-04": "Herrn Erich Wiehart",
     "2026-10-11": "Frau Eleonore Spitzer",
-    "2026-10-18": "Elli und Anni"
+    "2026-10-18": "Elli und Anni",
+    "2026-11-29": "Frau Eleonore Spitzer",
+    "2026-12-06": "Herrn Erich Wiehart",
+    "2026-12-13": "Frau Hedy Dötzl",
+    "2026-12-20": "Frau Eleonore Spitzer",
+    "2026-12-27": "Familie Weiß",
+    "2027-01-03": "Herrn Erich Wiehart",
+    "2027-01-10": "Frau Traude Altenburger"
   }
 }

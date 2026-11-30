@@ -57,12 +57,12 @@
   }
   function rightsHTML(sel) {
     let n = 0;
-    const box = (name, value, label, checked, group = '') =>
-      `<label class="adm-check"><input type="checkbox" name="${name}" value="${esc(value)}"${group ? ` data-gruppe="${esc(group)}"` : ''}${n++ === 0 ? ' id="zg-recht-first"' : ''}${checked ? ' checked' : ''}/>${esc(label)}</label>`;
-    /* Gruppen in der Reihenfolge der Seitenleiste */
-    const ORDER = ['Aktuelles', 'Pfarre & Kloster', 'Kirchenmusik', 'Pfarre Aspersdorf', 'Website', 'Werkzeuge'];
-    const rank = (g) => (ORDER.includes(g) ? ORDER.indexOf(g) : ORDER.length);
-    const groups = [...new Set(A.AREAS.map((a) => a.group))].sort((a, b) => rank(a) - rank(b));
+    /* entry: Eintrag der Seitenleiste, unter dem die Seite als Reiter steht */
+    const box = (name, value, label, checked, group = '', entry = '') =>
+      `<label class="adm-check"><input type="checkbox" name="${name}" value="${esc(value)}"${group ? ` data-gruppe="${esc(group)}"` : ''}${n++ === 0 ? ' id="zg-recht-first"' : ''}${checked ? ' checked' : ''}/>` +
+        (entry ? `<span class="zg-rg-lbl">${esc(label)}<small>in „${esc(entry)}“</small></span>` : esc(label)) + '</label>';
+    /* Gruppen in der Reihenfolge der Seitenleiste (so stehen sie in A.AREAS) */
+    const groups = [...new Set(A.AREAS.map((a) => a.group))];
     const allRunden = sel.bereiche.has(A.RUNDEN_KEY);
     /* Je Gruppe ein Kaestchen fuer alle Bereiche darin (Kirchenmusik ganz statt jeden einzeln) */
     return groups.map((g) => {
@@ -71,7 +71,7 @@
       return '<div class="zg-rg">' +
         `<label class="adm-check zg-rg-all"><input type="checkbox" data-alle="${esc(g)}"${on === areas.length ? ' checked' : ''}/>` +
           `<span class="zg-rg-title">${esc(g)}</span><span class="zg-rg-sub">ganzer Bereich</span></label>` +
-        `<div class="zg-rg-grid">${areas.map((a) => box('recht', a.key, a.label, sel.bereiche.has(a.key), g)).join('')}</div></div>`;
+        `<div class="zg-rg-grid">${areas.map((a) => box('recht', a.key, a.label, sel.bereiche.has(a.key), g, a.entry)).join('')}</div></div>`;
     }).join('') +
       '<div class="zg-rg"><h3 class="zg-rg-title">Runden</h3>' +
         box('recht', A.RUNDEN_KEY, 'Alle Runden', allRunden) +

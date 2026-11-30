@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com/gtag/; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; frame-src https://www.google.com; base-uri 'self'; form-action 'self'"/>
-<meta name="color-scheme" content="light"/>
+<meta name="color-scheme" content="light dark"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <link rel="icon" href="../favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png"/>
@@ -169,16 +169,16 @@
 <section class="page-hero">
   <div class="ph-tag">Augustinerkirche</div>
   <h1 class="ph-title">Kontakt</h1>
-  <p class="ph-sub">So erreichen Sie die Pfarre St. Augustin und das Augustinerkloster: persönlich, telefonisch oder per E-Mail.</p>
+  <div data-text="kontakt-intro" data-text-titel="Einleitung (Kopf der Seite)"><p class="ph-sub">So erreichen Sie die Pfarre St. Augustin und das Augustinerkloster: persönlich, telefonisch oder per E-Mail.</p></div>
 </section>
 
 <!-- Adresse, Telefon, E-Mail und Öffnungszeiten kommen aus data/kontakt.json (Verwaltung → Kontakt);
      js/gemeinsam/inhalte.js zeichnet sie neu, der Text hier ist der Rückfall ohne JavaScript -->
 <section class="contact-strip kt-strip" aria-label="Kontaktdaten" id="kontakt" data-inhalt="kontakt">
-  <div><div class="cs-label">Adresse</div><div class="cs-val"><span class="cs-note">Eingang Kirche: Josefsplatz</span><br>Kloster: Augustinerstraße 3, 1010 Wien</div></div>
+  <div><div class="cs-label">Adresse</div><div class="cs-val"><span class="cs-note">Augustinerkirche:</span> 1010 Wien, Hofburg - Josefsplatz<br><span class="cs-note">Augustinerkloster:</span> 1010 Wien, Augustinerstraße 3</div></div>
   <div><div class="cs-label">Telefon</div><div class="cs-val"><a href="tel:+43153370099">+43 (0)1 533 70 99</a> <span class="cs-note">Pfarre</span><br><a href="tel:+43153309470">+43 (0)1 533 09 47</a> <span class="cs-note">Kloster</span></div></div>
   <div><div class="cs-label">E-Mail</div><div class="cs-val"><a class="mail" data-mail="ta.ehcrikrenitsugua|errafp">pfarre(at)augustinerkirche(dot)at</a></div></div>
-  <div><div class="cs-label">Pfarrkanzlei</div><div class="cs-val cs-hours"><span>Di &amp; Fr</span><span>10–12 Uhr</span><span></span><span>oder nach telefonischer Vereinbarung</span></div></div>
+  <div><div class="cs-label">Pfarrkanzlei</div><div class="cs-val">1010 Wien, Augustinerstraße 3<br>Dienstag &amp; Freitag: 10:00 - 12:00 Uhr<br>und nach telefonischer Vereinbarung</div></div>
 </section>
 
 <div class="kt-actions" data-inhalt="kontakt-aktionen">
@@ -196,8 +196,8 @@
     <div class="sec-head">
       <h2 class="s-title" id="anliegen-h">Wohin mit meinem Anliegen?</h2>
     </div>
-    <p class="s-text kt-lead">Für die meisten Fragen ist die Pfarrkanzlei die richtige Adresse. Hier finden Sie die passende Seite mit allen Informationen zu Ihrem Anliegen.</p>
-    <div class="kt-grid" aria-labelledby="anliegen-h">
+    <div data-text="kontakt-anliegen-text" data-text-titel="Wohin mit meinem Anliegen? Einleitung"><p class="s-text kt-lead">Für die meisten Fragen ist die Pfarrkanzlei die richtige Adresse. Hier finden Sie die passende Seite mit allen Informationen zu Ihrem Anliegen.</p></div>
+    <div class="kt-grid" aria-labelledby="anliegen-h" data-text="kontakt-anliegen" data-text-titel="Wohin mit meinem Anliegen? Karten">
       <a class="card" href="augustinerkirche.html#p-sakramente">
         <h3 class="card-title">Taufe, Hochzeit &amp; Sakramente</h3>
         <p class="card-text">Informationen zu Taufe, Erstkommunion, Firmung, Trauung und weiteren Sakramenten.</p>
@@ -239,8 +239,10 @@
     </div>
     <div class="kt-anfahrt kt-anfahrt-map">
       <div>
+        <div data-text="kontakt-anfahrt" data-text-titel="Anfahrt &amp; Zugang">
         <p class="s-text">Die Augustinerkirche liegt mitten in der Wiener Hofburg. Der Eingang zur Kirche befindet sich am Josefsplatz, 1010 Wien. Das Kloster und die Pfarrkanzlei haben die Adresse Augustinerstraße 3, 1010 Wien.</p>
         <p class="s-text"><a class="link-arr" href="https://www.google.com/maps/search/?api=1&amp;query=Augustinerkirche%2C%20Josefsplatz%2C%201010%20Wien" target="_blank" rel="noopener">In Google Maps öffnen</a></p>
+        </div>
       </div>
       <div class="kt-map" data-map="https://www.google.com/maps?q=Augustinerkirche%2C+Josefsplatz%2C+1010+Wien&amp;hl=de&amp;z=16&amp;output=embed">
         <button type="button" class="kt-map-load"><span class="kt-map-title">Karte anzeigen</span><span class="kt-map-note">Beim Anzeigen wird die Karte von Google Maps geladen.</span></button>
@@ -254,7 +256,7 @@
     <div class="sec-head">
       <h2 class="s-title" id="folgen-h">Weitere Wege</h2>
     </div>
-    <p class="s-text">Neuigkeiten aus Pfarre und Kloster finden Sie unter <a class="link-arr" href="archiv.html">Aktuelles · Fotogalerie</a> und auf <a class="link-arr" href="https://www.instagram.com/augustinerkirche/" target="_blank" rel="noopener">Instagram</a>.</p>
+    <div data-text="kontakt-weitere" data-text-titel="Weitere Wege"><p class="s-text">Neuigkeiten aus Pfarre und Kloster finden Sie unter <a class="link-arr" href="archiv.html">Aktuelles · Fotogalerie</a> und auf <a class="link-arr" href="https://www.instagram.com/augustinerkirche/" target="_blank" rel="noopener">Instagram</a>.</p></div>
   </div>
 </section>
 

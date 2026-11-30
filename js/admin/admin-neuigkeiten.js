@@ -9,7 +9,7 @@
      Fotos (Videos: assets/video/news/JAHR/<Kennung>/); was entfernt oder ersetzt wird und
      nirgends mehr vorkommt, wird beim Speichern wirklich geloescht, samt leerem Ordner
    - Vorschau der Karte, wie sie auf der Startseite erscheint
-   - Fotos als Bildergalerie (bei "Bericht" bis zu 30, sonst bis zu 5) und Videos (MP4/WebM):
+   - Fotos als Bildergalerie (bei "Bericht" bis zu 500, sonst bis zu 5) und Videos (MP4/WebM):
      Uebersicht data/neuigkeiten/index.json, je Meldung data/neuigkeiten/<Kennung>.json mit
      Beschreibung und Bildnachweis je Foto. Ohne eigenes Bild zeigt die Karte das erste Foto.
    - Bildnachweis des Bildes (Plakat/Foto der Karte) in der Spalte "Bildnachweis" der Tabelle
@@ -40,7 +40,7 @@
   const DETAIL_DIR = 'data/neuigkeiten/';
   const LEGACY_PHOTOS = 'data/news-fotos.json';
   const LEGACY_VIDEOS = 'data/news-videos.json';
-  const MAX_REPORT = 30;   /* Kategorie "Bericht" */
+  const MAX_REPORT = 500;  /* Kategorie "Bericht" (praktisch unbegrenzt) */
   const MAX_PHOTOS = 5;    /* alle anderen Meldungen */
   let newsIndex = {};      /* Kennung -> {fotos, videos, titelbild} */
   let legacy = null;       /* alte Sammeldateien, solange nicht uebernommen */
@@ -597,8 +597,8 @@
     const free = photoLimit() - photos.length;
     if (list.length > free) {
       A.toast(free > 0
-        ? `Es passen nur noch ${plural(free, 'Foto', 'Fotos')} dazu (höchstens ${photoLimit()}${isReport() ? '' : ', als Bericht bis zu 30'}). Die übrigen wurden nicht übernommen.`
-        : `Es sind schon ${photoLimit()} Fotos da${isReport() ? '' : '. Als Bericht sind bis zu 30 möglich'}.`, 'err');
+        ? `Es passen nur noch ${plural(free, 'Foto', 'Fotos')} dazu (höchstens ${photoLimit()}${isReport() ? '' : `, als Bericht bis zu ${MAX_REPORT}`}). Die übrigen wurden nicht übernommen.`
+        : `Es sind schon ${photoLimit()} Fotos da${isReport() ? '' : `. Als Bericht sind bis zu ${MAX_REPORT} möglich`}.`, 'err');
       list = list.slice(0, Math.max(0, free));
     }
     if (!list.length) return uploading;

@@ -28,7 +28,7 @@
     const list = document.getElementById('hs-list');
     if (!list || !HD) return;
     try {
-      const next = HD.splitByDate(await HD.load('data/hochaemter.csv')).upcoming.slice(0, COUNT);
+      const next = HD.splitByDate(await HD.load(`${document.documentElement.lang === 'de' ? '' : '../'}data/hochaemter.csv`)).upcoming.slice(0, COUNT);
       list.innerHTML = next.length
         ? next.map(itemHTML).join('')
         : `<p class="hs-fallback">${T('Derzeit sind keine kommenden Hochämter eingetragen.')}</p>`;

@@ -137,13 +137,18 @@
     const page = el.dataset.seite || '';
     const latest = homeEntries(page);
     const section = el.closest('section');
+    const inArchive = entries.some((e) => HD.newsOnPage(e.pages, page));
     if (!latest.length && el.hasAttribute('data-hide-empty') && section) {
-      section.hidden = true;
+      if (!inArchive) { section.hidden = true; return; }
+      /* nichts Aktuelles, aber aeltere Berichte: nur den Knopf zum Archiv zeigen */
+      el.hidden = true;
+      const btn = qs('#news-more');
+      if (btn) btn.hidden = false;
       return;
     }
     el.innerHTML = latest.length ? latest.map(cardHTML).join('') : '<p class="s-text">Derzeit gibt es keine Meldungen.</p>';
     const more = qs('#news-more');
-    if (more) more.hidden = entries.filter((e) => HD.newsOnPage(e.pages, page)).length <= latest.length;
+    if (more) more.hidden = false;   /* das Archiv zeigt alle Meldungen, der Knopf steht immer da */
   }
 
   /* ---------- Archiv: nach Jahren ---------- */

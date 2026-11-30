@@ -63,6 +63,8 @@ body{
   font-variation-settings:'opsz' 14;
 }
 img{max-width:100%;height:auto}
+/* Fotos der Seiten: solange das Bild noch laedt, soll nicht kurz sein Beschreibungstext im Bildrahmen stehen */
+img[data-foto],[data-foto] img{color:transparent}
 a{color:inherit}
 /* Lange Adressen (E-Mail, Web) brechen um, statt die Seite auf dem Handy zu verbreitern */
 a.mail,:is(p,li,dd) a[href^="http"]:not(.btn){overflow-wrap:anywhere}
@@ -133,11 +135,13 @@ nav .nav-logo-sub{color:var(--nav-sub)}
   overflow-y:auto;overscroll-behavior:contain;
   padding:1rem 0;background:var(--surface);
   box-shadow:0 22px 50px rgba(16,25,46,.24);
-  /* Ohne Animation: sofort offen bzw. zu. visibility haelt geschlossene
-     Menues auch vor Tastatur und Screenreader verborgen. */
-  visibility:hidden;pointer-events:none;
+  /* Sanftes Ein- und Ausblenden; visibility haelt geschlossene Menues auch vor Tastatur und
+     Screenreader verborgen (beim Schliessen erst nach dem Ausblenden). */
+  visibility:hidden;pointer-events:none;opacity:0;transform:translateY(-8px);
+  transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s;
 }
-.nav-item.open .mega{visibility:visible;pointer-events:auto}
+.nav-item.open .mega{visibility:visible;pointer-events:auto;opacity:1;transform:none;transition:opacity .2s ease,transform .2s ease,visibility 0s}
+@media(prefers-reduced-motion:reduce){.mega,.nav-item.open .mega{transition:none;transform:none}}
 .mega{column-count:2;column-gap:0}
 .mega-group{padding:.35rem 0;break-inside:avoid}
 .mega-group-label{display:block;padding:.3rem 1.5rem .25rem;font-size:.82rem;font-weight:600;color:var(--gold)}
@@ -340,6 +344,18 @@ nav .nav-logo-sub{color:var(--nav-sub)}
 /* Gewaehlter Bereich: goldene Leiste und heller Goldgrund, damit er deutlich heraussticht */
 .sidebar-item.active{color:var(--heading);font-weight:600;border-left:3px solid var(--gold);padding-left:calc(1.1rem - 1px);background:var(--gold-pale)}
 .sidebar-toggle{display:none}
+/* Unterpunkte eines Bereichs (z. B. Augustinusregel) */
+.sidebar-sub-label{display:block;padding:.42rem 0 .1rem 1.1rem;font-size:.98rem;line-height:1.4;color:var(--text-mid)}
+.sidebar-item.sub{padding-left:2.1rem;font-size:.92rem}
+.sidebar-item.sub.active{padding-left:calc(2.1rem - 1px)}
+/* Text der Augustinusregel */
+.regel-zitat{max-width:40rem;margin:0 0 1.6rem;padding:.2rem 0 .2rem 1.2rem;border-left:3px solid var(--gold-l);font-size:1.02rem;line-height:1.7;color:var(--text-mid)}
+.regel-zitat .regel-quelle{margin:.6rem 0 0;font-size:.9rem;color:var(--text-light)}
+.regel-toc{max-width:40rem;margin:0 0 1rem;padding:0;list-style:none;line-height:1.9}
+.regel-toc a{color:var(--heading);text-decoration-color:var(--gold-l);text-underline-offset:.25em}
+.regel-motto{max-width:40rem;margin:-.2rem 0 1rem;font-style:italic;color:var(--text-light)}
+.regel-v{position:relative;padding-left:2.4rem}
+.regel-n{position:absolute;left:0;top:.1em;width:1.9rem;text-align:right;font-size:.8rem;font-variant-numeric:tabular-nums;color:var(--gold)}
 
 /* Ablauf am Ende eines Bereichs: zurück und weiter */
 .pane-steps{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2.4rem;padding-top:1.1rem;border-top:1px solid var(--line)}
@@ -629,6 +645,7 @@ a.card .link-arr{display:inline-block;margin-top:.9rem}
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem 3rem;
   padding:clamp(3rem,6vw,4.5rem) var(--edge);background:var(--bg-soft);
 }
+@media(min-width:1025px){.contact-strip.cs-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cs-label{margin-bottom:.55rem;font-size:.92rem;font-weight:600;color:var(--heading)}
 .cs-val{font-size:1rem;line-height:1.75;color:var(--text-mid)}
 .cs-val a{color:var(--text);text-decoration:underline;text-decoration-color:var(--gold-l);text-underline-offset:.25em;transition:color .2s}
@@ -1061,6 +1078,8 @@ html{scrollbar-gutter:stable}
 .runde-fact-value{font-size:1.02rem;line-height:1.6;color:var(--text);overflow-wrap:anywhere}
 .runde-fact-value small{font-size:.9rem;color:var(--text-mid)}
 .runde-fact-value a{color:var(--heading);text-decoration-color:var(--gold-l);text-underline-offset:.25em}
+/* Telefon- und Mail-Links: auf Touch-Geraeten mindestens 24 px hohe Tippflaeche (WCAG 2.5.8), ohne die Zeilen zu verschieben */
+@media (pointer:coarse){.cs-val a,.kontakt-val a,.runde-fact-value a{padding-block:2px}}
 .runde-main .kontakt-card{margin-top:2.2rem}
 .runde-back{margin-top:2.2rem}
 
@@ -1262,9 +1281,51 @@ footer{
 .f-links a:hover{color:var(--gold-l)}
 .f-copy{font-size:.88rem;color:rgba(255,255,255,.55)}
 /* "Cookie-Einstellungen" (js/gemeinsam/statistik.js) sieht aus wie die Links daneben */
-.f-links .cc-open{padding:0;border:0;background:none;font-size:.95rem;color:rgba(255,255,255,.75);cursor:pointer;transition:color .2s}
-.f-links .cc-open:hover{color:var(--gold-l)}
+/* ... ebenso "Als App installieren" (js/gemeinsam/main.js initApp) */
+.f-links :is(.cc-open,.f-app){padding:0;border:0;background:none;font:inherit;font-size:.95rem;color:rgba(255,255,255,.75);cursor:pointer;transition:color .2s}
+.f-links :is(.cc-open,.f-app):hover{color:var(--gold-l)}
+.f-links :is(.cc-open,.f-app):focus-visible{outline:2px solid var(--gold-l);outline-offset:3px}
 
+
+/* ══ ALS APP INSTALLIEREN (js/gemeinsam/main.js initApp) ══
+   Karte mit App-Symbol, gleitet von unten herein (bei reduzierter Bewegung: blendet nur ein). Auf dem iPhone zeigt
+   ein Pfeil unter der Karte auf den Knopf in der Leiste von Safari: .pfeil-mitte ("Teilen", bis iOS 18),
+   .pfeil-rechts ("Mehr", ab iOS 26). Liegt ueber dem Knopf "Nach oben", unter Navigation und Cookie-Hinweis. */
+.app-sheet{position:fixed;left:0;right:0;bottom:0;z-index:240;padding:0 var(--pad) calc(.9rem + env(safe-area-inset-bottom));pointer-events:none;
+  opacity:0;transform:translateY(calc(100% + 1.5rem));transition:transform .55s var(--ease),opacity .35s}
+.app-sheet.offen{opacity:1;transform:none}
+.app-sheet-box{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem 1rem;align-items:start;max-width:27rem;margin:0 auto;padding:1.1rem 1.1rem 1.2rem;pointer-events:auto;
+  background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--gold);box-shadow:0 14px 48px rgba(16,25,46,.32)}
+.app-sheet-icon{grid-row:1;width:3.5rem;height:3.5rem;border-radius:22%;box-shadow:0 0 0 1px var(--line)}
+.app-sheet-body{grid-row:1;padding-right:1.8rem}
+.app-sheet-t{font-family:var(--serif);font-size:1.25rem;font-weight:500;line-height:1.2;color:var(--heading)}
+.app-sheet-x{margin-top:.3rem;font-size:.98rem;line-height:1.55;color:var(--text-mid)}
+.app-sheet-key{font-weight:600;color:var(--heading);white-space:nowrap}
+.app-sheet-key svg{display:inline-block;width:1.15em;height:1.15em;margin-right:.15em;vertical-align:-.2em;fill:none;stroke:var(--gold);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.app-sheet-key circle{fill:var(--gold);stroke:none}
+.app-sheet-zu{position:absolute;top:.35rem;right:.35rem;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:50%;background:none;color:var(--text-mid);cursor:pointer;transition:background-color .2s,color .2s}
+.app-sheet-zu:hover{background:var(--bg-soft);color:var(--heading)}
+.app-sheet-zu svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.app-sheet-los{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:.55rem;width:100%;margin-top:1rem}
+.app-sheet-los svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.app-sheet :is(.app-sheet-zu,.app-sheet-los):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* Pfeil auf den Knopf in der Leiste von Safari (unter der Karte) */
+.app-sheet-pfeil{display:flex;justify-content:center;max-width:27rem;margin:.55rem auto 0}
+.pfeil-rechts .app-sheet-pfeil{justify-content:flex-end;max-width:none;padding-right:.15rem}
+.app-sheet-pfeil svg{width:2.6rem;height:2.6rem;padding:.45rem;border-radius:50%;background:var(--gold);fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;box-shadow:0 6px 18px rgba(16,25,46,.3)}
+.app-sheet.offen .app-sheet-pfeil svg{animation:app-pfeil 1.4s var(--ease) .6s infinite}
+@keyframes app-pfeil{0%,100%{transform:none}50%{transform:translateY(.45rem)}}
+/* Android: der Pfeil im Knopf "Installieren" wippt beim Erscheinen dreimal */
+.app-sheet.offen .app-sheet-los svg{animation:app-los 1.2s var(--ease) .7s 3}
+@keyframes app-los{0%,100%{transform:none}50%{transform:translateY(.2rem)}}
+@media (prefers-color-scheme:dark){
+  :root:not(:has(body.adm)) .app-sheet-pfeil svg{stroke:#10192e}
+  :root:not(:has(body.adm)) .app-sheet-box{box-shadow:0 14px 48px rgba(0,0,0,.5)}
+}
+@media (prefers-reduced-motion:reduce){
+  .app-sheet{transform:none;transition:opacity .3s}
+  .app-sheet.offen :is(.app-sheet-pfeil,.app-sheet-los) svg{animation:none}
+}
 
 /* ══ COOKIE-HINWEIS (js/gemeinsam/statistik.js) ══
    Liegt fest am unteren Rand, unter Navigation und Handy-Menue. "Ablehnen" und
@@ -1349,7 +1410,10 @@ body.cc-offen{padding-bottom:var(--cc-h,0)}
 .cal-cell.has .cal-num{font-weight:600;color:var(--heading)}
 .cal-cell.has.past .cal-num{color:var(--text-light)}
 .cal-cell.today .cal-num{display:inline-flex;align-items:center;justify-content:center;width:2.05rem;height:2.05rem;margin-top:-.25rem;border-radius:50%;background:var(--blue);color:#fff}
-.cal-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.cal-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:calc(2 * .7rem + 4px + 1px)}
+/* Symbole im Tagesfeld: je Reihe zwei (3 = 2 + 1, 4 = 2 + 2); erst ab fuenf drei je Reihe (5 = 3 + 2, 6 = 3 + 3),
+   so bleibt es bei hoechstens zwei Reihen. Breite = Symbole (.7rem, .cal-dot) + Abstaende */
+.cal-dots:has(>:nth-child(5)){max-width:calc(3 * .7rem + 8px + 1px)}
 .cal-dot{--c:var(--g-gottesdienst);display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:var(--c);flex:none}
 .cal-dot.g-hochamt{--c:var(--g-hochamt);border-radius:0;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
 .cal-dot.g-tagzeit{--c:var(--g-tagzeit);border-radius:0;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)}
@@ -1373,6 +1437,9 @@ body.cc-offen{padding-bottom:var(--cc-h,0)}
 .cal-filter[aria-pressed="true"] .n{color:#fff}
 
 .cal-list{min-width:0;min-height:min(60vh,36rem);border-top:1px solid var(--blue)}
+/* Terminlisten (Monat und Woche) richten sich nach ihrer eigenen Breite, nicht nach dem Bildschirm:
+   schmal ist die Liste auf dem Handy, aber auch neben dem Monat auf Tablet quer und kleinen Laptops */
+.cal-list,.wk-list{container:termine/inline-size}
 /* Monatsblatt: Platz fuer sechs Wochen, bevor es gezeichnet ist (kein Springen der Filter darunter) */
 .cal-month:empty{min-height:17rem}
 .cal-empty{padding:1.6rem 0;font-size:1.02rem;color:var(--text-mid)}
@@ -1450,6 +1517,9 @@ summary.cal-row::-webkit-details-marker{display:none}
 .cal-main{display:flex;flex-direction:column;gap:.15rem;min-width:0}
 .cal-title{font-family:var(--serif);font-size:1.3rem;font-weight:500;line-height:1.25;color:var(--heading);transition:color .2s}
 .cal-sub{font-size:.95rem;line-height:1.5;color:var(--text-mid)}
+/* Beschreibung: eine Zeile als Vorschau, aufgeklappt steht sie ganz darunter */
+.cal-desc{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:.95rem;line-height:1.5;color:var(--text-mid)}
+.cal-more[open] .cal-desc{display:none}
 .cal-cat{display:inline-flex;align-items:center;gap:.45rem;font-size:.92rem;color:var(--text-mid);white-space:nowrap}
 .cal-item.past .cal-title,.cal-item.past .cal-time{color:var(--text-light)}
 .cal-more[open] .cal-title{color:var(--gold)}
@@ -1457,11 +1527,8 @@ summary.cal-row::-webkit-details-marker{display:none}
 .cal-text p+p{margin-top:.6rem}
 .cal-text a{color:var(--heading)}
 
-@media(max-width:1024px){
-  .cal{grid-template-columns:minmax(0,1fr);gap:2rem}
-  .cal-side{position:static;max-width:34rem;width:100%;margin:0 auto}
-}
-@media(max-width:600px){
+/* Schmale Terminliste (siehe .cal-list, .wk-list) */
+@container termine (max-width:34rem){
   /* Datum kleiner, damit rechts mehr Platz bleibt; die Spalte reicht trotzdem für „Donnerstag“ und „September“ */
   .cal-day{grid-template-columns:4.1rem minmax(0,1fr);gap:.6rem}
   .cal-d{font-size:1.8rem}
@@ -1478,6 +1545,12 @@ summary.cal-row::-webkit-details-marker{display:none}
   .cal-main{order:1;flex-basis:100%}
   .cal-time.empty{display:none}
   .cal-text{padding-left:.2rem}
+}
+@media(max-width:1024px){
+  .cal{grid-template-columns:minmax(0,1fr);gap:2rem}
+  .cal-side{position:static;max-width:34rem;width:100%;margin:0 auto}
+}
+@media(max-width:600px){
   /* Wochentag-Auswahl: oben „Alle Tage“ über die ganze Breite, darunter die sieben Tage gleich breit in einer Reihe */
   .wk .week-filter{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem;max-width:26rem;margin-inline:auto}
   .wk .week-filter-btn{min-width:0;padding:.4rem 0}
@@ -1522,6 +1595,16 @@ summary.cal-row::-webkit-details-marker{display:none}
 .is-wichtig .site-banner-close:hover{background:rgba(125,42,33,.08)}
 .site-banner-close svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .site-banner a:focus-visible,.site-banner button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* Dunkelmodus: Linien und der rote Hinweis bekommen dunkle Toene (sonst heller Kasten mit heller Schrift) */
+@media (prefers-color-scheme:dark){
+  :root:not(:has(body.adm)) .site-banner{border-bottom-color:var(--line)}
+  :root:not(:has(body.adm)) .site-banner+.site-banner{border-top-color:var(--line)}
+  :root:not(:has(body.adm)) .site-banner.is-wichtig{background:#3a2024;border-bottom-color:#5e3034;box-shadow:inset 4px 0 0 #d0705f}
+  :root:not(:has(body.adm)) .is-wichtig :is(.site-banner-title,.site-banner-link){color:#f2bcb2}
+  :root:not(:has(body.adm)) .is-wichtig .site-banner-link{text-decoration-color:#d0705f}
+  :root:not(:has(body.adm)) .is-wichtig .site-banner-ico{stroke:#e58c7d}
+  :root:not(:has(body.adm)) .site-banner-close:hover{background:rgba(255,255,255,.08)}
+}
 .is-wichtig a:focus-visible,.is-wichtig button:focus-visible{outline-color:#a33a2e}
 
 /* ══ BARRIEREFREIHEIT ══ */
@@ -1530,7 +1613,7 @@ summary.cal-row::-webkit-details-marker{display:none}
   .link-arr{position:relative}
   .link-arr::after{content:'';position:absolute;inset:-.6rem -.4rem}
   .f-links{gap:.2rem 1.5rem}
-  .f-links a,.f-links .cc-open{display:inline-flex;align-items:center;min-height:2.75rem}
+  .f-links :is(a,.cc-open,.f-app){display:inline-flex;align-items:center;min-height:2.75rem}
   .cs-val{line-height:2.2}
 }
 a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -1598,6 +1681,9 @@ footer a:focus-visible,footer button:focus-visible,.herzgruft a:focus-visible,.s
   .sidebar-group-label:first-child{padding-top:.6rem}
   .sidebar-item{min-height:2.8rem;padding:.55rem 0 .55rem 1rem;margin-left:0;border-left:1px solid var(--line);font-size:1rem}
   .sidebar-item.active{border-left:3px solid var(--gold);padding-left:calc(1rem - 2px);background:var(--gold-pale)}
+  .sidebar-sub-label{padding:.55rem 0 .1rem 1rem}
+  .sidebar-item.sub{padding-left:1.8rem}
+  .sidebar-item.sub.active{padding-left:calc(1.8rem - 2px)}
   .with-sidebar{scroll-margin-top:0}
   .sakr-sec{scroll-margin-top:4.5rem}
   .pane-steps{margin-top:2rem}
@@ -1727,10 +1813,6 @@ footer a:focus-visible,footer button:focus-visible,.herzgruft a:focus-visible,.s
   .person-card-wide:not(.compact):not(.no-img){grid-template-columns:minmax(0,1fr);gap:1rem}
   .person-card-wide:not(.compact) .bn-wrap{max-width:10rem}
 }
-/* iPhone und andere Handys: nur der Name, der Untertitel wuerde abgeschnitten (…) */
-@media(max-width:440px){
-  .nav-logo-sub{display:none}
-}
 
 /* Reduzierte Bewegung */
 @media(prefers-reduced-motion:reduce){
@@ -1750,48 +1832,21 @@ footer a:focus-visible,footer button:focus-visible,.herzgruft a:focus-visible,.s
 .thema-wait nav .nav-logo-text,.thema-wait nav .nav-logo-sub{visibility:hidden}
 
 /* ---------- Dunkelmodus ----------
-   Folgt dem Geraet (prefers-color-scheme); der Knopf in der Titelzeile stellt
-   hell oder dunkel fest (html[data-theme], gemerkt in js/gemeinsam/thema.js). Die Verwaltung bleibt hell. */
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#18233d;--bg-soft:#18233d;--bg-warm:#18233d;--surface:#18233d;
-  --blue:#2b3d68;--heading:#f0ead9;--black:#f0ead9;
-  --text:#e3e0d6;--text-mid:#c5c3bb;--text-light:#a9acb8;
-  --gold:#d8b96e;--gold-h:#e8cd8e;--gold-pale:#2a2515;--gold-text:#e0c47f;
-  --line:rgba(255,255,255,.15);
-}
+   Folgt allein der Einstellung des Geraets (prefers-color-scheme), es gibt keinen eigenen Umschalter.
+   Die Verwaltung bleibt hell. */
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]):not(:has(body.adm)){
-  color-scheme:dark;
+  :root:not(:has(body.adm)){
+    color-scheme:dark;
     --bg:#18233d;--bg-soft:#18233d;--bg-warm:#18233d;--surface:#18233d;
     --blue:#2b3d68;--heading:#f0ead9;--black:#f0ead9;
-    --text:#e3e0d6;--text-mid:#c5c3bb;--text-light:#a9acb8;
+    --text:#e3e0d6;--text-mid:#c5c3bb;--text-light:#bcbfcb;
     --gold:#d8b96e;--gold-h:#e8cd8e;--gold-pale:#2a2515;--gold-text:#e0c47f;
     --line:rgba(255,255,255,.15);
   }
+  :root:not(:has(body.adm)) .btn-gold{background:#d8b96e;color:#10192e}
+  /* Spenden-Kaesten: --bg-warm ist im Dunkelmodus gleich dem Seitenhintergrund, darum eigene Flaeche und Rahmen */
+  :root:not(:has(body.adm)) :is(.hd-thanks,.donate-online){background:rgba(255,255,255,.06);border:1px solid var(--line);border-left:3px solid var(--gold)}
 }
-:root[data-theme="dark"] .btn-gold,
-:root:not([data-theme="light"]):not(:has(body.adm)) .btn-gold{background:#d8b96e;color:#10192e}
-/* Spenden-Kaesten: --bg-warm ist im Dunkelmodus gleich dem Seitenhintergrund, darum eigene Flaeche und Rahmen */
-:root[data-theme="dark"] :is(.hd-thanks,.donate-online){background:rgba(255,255,255,.06);border:1px solid var(--line);border-left:3px solid var(--gold)}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]):not(:has(body.adm)) :is(.hd-thanks,.donate-online){background:rgba(255,255,255,.06);border:1px solid var(--line);border-left:3px solid var(--gold)}
-}
-.modus-link{padding:0;border:0;background:none;color:rgba(255,255,255,.75);font:inherit;font-size:.95rem;cursor:pointer;transition:color .2s}
-.modus-link:hover{color:var(--gold-l)}
-.modus-link:focus-visible{outline:2px solid var(--gold-l);outline-offset:3px}
-.modus-btn{display:none;place-items:center;width:2.6rem;height:2.6rem;margin-right:.4rem;padding:0;border:0;border-radius:50%;background:none;color:var(--nav-fg);cursor:pointer}
-.menu-open .modus-btn{display:inline-grid}
-.modus-btn:focus-visible{outline:2px solid var(--nav-accent);outline-offset:2px}
-.modus-btn svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.modus-btn .m-sun{display:none}
-:root[data-theme="dark"] .modus-btn .m-sun{display:block}
-:root[data-theme="dark"] .modus-btn .m-moon{display:none}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .modus-btn .m-sun{display:block}
-  :root:not([data-theme="light"]) .modus-btn .m-moon{display:none}
-}
-body.adm .modus-btn{display:none!important}
 
 /* ---------- Bewegung (Startseite; js/gemeinsam/main.js initHomeMotion) ----------
    Ohne JavaScript oder bei "reduzierte Bewegung" bleibt alles sichtbar: die Klassen setzt erst das Skript. */
@@ -1927,7 +1982,7 @@ body.adm .modus-btn{display:none!important}
 .to-top:hover{background:var(--blue);color:#fff}
 .to-top:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .to-top svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.suche-btn{display:inline-grid;place-items:center;width:2.75rem;height:2.75rem;margin-right:.4rem;padding:0;border:0;border-radius:50%;background:none;color:var(--nav-fg);cursor:pointer;transition:background .2s,color .2s}
+.suche-btn{display:inline-grid;flex:none;place-items:center;width:2.75rem;height:2.75rem;margin-right:.4rem;padding:0;border:0;border-radius:50%;background:none;color:var(--nav-fg);cursor:pointer;transition:background .2s,color .2s}
 .suche-btn:hover{background:var(--nav-accent);color:var(--nav-cta-hover-fg)}
 .suche-btn:focus-visible{outline:2px solid var(--nav-accent);outline-offset:2px}
 .suche-btn svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
@@ -1962,8 +2017,6 @@ body.adm .suche-btn,body.adm .to-top{display:none!important}
 .nav-logo-sub{font-size:.85rem}
 .f-copy{color:rgba(255,255,255,.75)}
 @media (max-width:760px){.nav-logo-sub{font-size:.76rem}}
-:root[data-theme="dark"]{--text-light:#bcbfcb}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not(:has(body.adm)){--text-light:#bcbfcb}}
 
 /* ---------- Kontakt: Anrufen und Route ---------- */
 .kt-actions{display:flex;flex-wrap:wrap;gap:.8rem;padding:1.6rem var(--edge) 0}
@@ -1997,16 +2050,25 @@ body.adm .suche-btn,body.adm .to-top{display:none!important}
   .nav-logo-wrap>div{min-width:0}
   nav .nav-logo-text,nav .nav-logo-sub{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 }
-/* Schmale Handys: der Name des Bereichs (Verwaltung, Farben & Logo) darf auf zwei Zeilen umbrechen statt abgeschnitten zu werden */
+/* Handys: Name und Untertitel des Bereichs (Verwaltung, Farben & Logo) stehen immer beide da und duerfen je auf
+   zwei Zeilen umbrechen, statt abgeschnitten oder ausgeblendet zu werden. Die Zeilenabstaende sind so gewaehlt,
+   dass auch zweimal zwei Zeilen in die Kopfzeile (64 px) passen. */
 @media (max-width:600px){
-  nav .nav-logo-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;line-height:1.08;overflow-wrap:break-word;text-wrap:balance;font-size:.95rem}
-  nav .nav-logo-sub{font-size:.66rem}
-  nav .nav-logo-sub{margin-top:.15rem}
+  nav .nav-logo-text,nav .nav-logo-sub{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow-wrap:break-word;text-wrap:balance}
+  nav .nav-logo-text{font-size:.95rem;line-height:1.05}
+  nav .nav-logo-sub{margin-top:.12rem;font-size:.66rem;line-height:1.15}
+}
+/* Sehr schmale Handys: etwas weniger Abstand zwischen Logo und Text und eine Spur kleinere Schrift,
+   damit auch zweimal zwei Zeilen oben und unten Luft haben */
+@media (max-width:400px){
+  .nav-logo-wrap{gap:.55rem}
+  nav .nav-logo-text{font-size:.88rem}
+  nav .nav-logo-sub{font-size:.62rem}
 }
 @media (max-width:1120px){
   .nav-right{flex:none;gap:0;margin-left:auto}
   .hamburger{flex:none}
-  .suche-btn,.modus-btn{margin-right:0}
+  .suche-btn{margin-right:0}
 }
 
 /* ---------- Seiten der Orgeln (orgel-rieger.html, orgel-reil.html) ---------- */
@@ -2041,7 +2103,7 @@ body.adm .suche-btn,body.adm .to-top{display:none!important}
 @media (max-width:900px){
   .orgel-hero{grid-template-columns:1fr}
   .orgel-hero-text{padding:3rem var(--pad) 4.5rem}
-  .orgel-hero-img{order:-1;min-height:0;aspect-ratio:4/5;max-height:34rem}
+  .orgel-hero-img{order:-1;width:100%;min-height:0;aspect-ratio:4/5;max-height:34rem}
   .orgel-hero-img::after{background:linear-gradient(0deg,var(--nav-bg),rgba(16,25,46,0) 45%)}
   .orgel-body{grid-template-columns:1fr}
   .orgel-fakten{position:static}
@@ -2118,14 +2180,11 @@ body.adm .suche-btn,body.adm .to-top{display:none!important}
 .asp-blatt:hover .asp-blatt-arr{transform:translateY(2px)}
 @media(max-width:600px){.asp-blatt{gap:.8rem}.asp-blatt-m{padding-left:0;border-left:0}}
 /* Kalender Aspersdorf (Woche/Monat) */
-.asp-kal{margin-top:2.6rem}
-.asp-kal-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem 1.4rem;margin-bottom:1rem}
-.asp-kal-top .pane-sub{margin:0}
-.asp-kal .cal-views{margin:0}
-.asp-kal button.cal-view{border:0;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;min-height:2.3rem;padding:0 1.3rem;background:transparent}
-.asp-kal button.cal-view[aria-current]{background:var(--blue);color:#fff}
-.asp-kal .wk-range{margin:0}
-.asp-kal .cal-today{margin:.2rem auto .4rem}
+/* Kalender der Pfarre Aspersdorf (pages/aspersdorf-kalender.html): wie pages/kalender.html, hier sind Umschalter und Links Knoepfe */
+.kal-links{margin:0 0 2rem}
+.asp-kal-seite button.cal-view{border:0;font-family:inherit;cursor:pointer;background:transparent}
+.asp-kal-seite button.cal-view[aria-current]{background:var(--blue);color:#fff}
+.asp-kal-seite button.link-arr{border:0;background:none;padding:0;font-family:inherit;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.asp-blatt,.asp-blatt-arr{transition:none}}
 .fee-block{margin-top:2.2rem}
 .fee-block:first-child{margin-top:1.6rem}
@@ -2388,10 +2447,27 @@ body{overflow-x:clip}
 @media(max-width:420px){
   .nav-lang summary img{width:20px;height:13px}
 }
-/* Kopfzeile zu schmal fuer alles (js/gemeinsam/main.js prueft die Breite): erst Unterstuetzen/Kontakt, dann Gottesdienste ausblenden */
-nav.nav-eng .v3-util,nav.nav-enger .nav-cta{display:none}
+/* Kopfzeile zu schmal fuer alles (js/gemeinsam/main.js prueft die Breite): erst Unterstuetzen/Kontakt, dann Gottesdienste, zuletzt Kalender ausblenden */
+nav.nav-eng .v3-util,nav.nav-enger .nav-cta:not(.nav-cta-kal),nav.nav-engst .nav-cta{display:none}
+/* Dabei rueckt das Menue enger zusammen, damit der Knopf Kalender moeglichst lange Platz hat */
+nav.nav-eng .nav-btn{padding:0 .75rem}
+nav.nav-eng .nav-right{gap:.5rem}
 /* Gottesdienstzeiten: zwei Knoepfe unter der Tabelle (Wochenkalender, Kirchenmusik-Programm) */
 .gd-links{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}
+/* Plaene und Aushaenge (Bilder) unter den Gottesdienstzeiten: untereinander, volle Breite */
+.zeiten-grid{display:block}
+.zeiten-tabelle{max-width:680px}
+.zeiten-bilder{margin-top:3rem}
+.zeiten-bilder .pane-sub{margin-top:0;font-size:1.3rem}
+.zeiten-bilder .bio-p{font-size:.95rem;margin-bottom:.9rem}
+.zb-fig{margin:0 0 1.2rem}
+/* Genug Platz: die Bilder stehen rechts neben der Tabelle, nicht zu gross, untereinander */
+@media(min-width:1180px){
+  .zeiten-grid{display:grid;grid-template-columns:minmax(0,680px) minmax(13rem,17rem);gap:3rem;align-items:start}
+  .zeiten-bilder{margin-top:.4rem}
+}
+.zb-fig a{display:block;border:1px solid var(--line);background:#fff}
+.zb-fig img{display:block;width:100%;height:auto}
 /* Weitere Gottesdienste am selben Tag: ohne Wochentag, nur feine Trennlinie */
 .gd-table tr:has(+ .gd-same){border-bottom-color:transparent}
 .gd-table .gd-same{border-top:1px dashed var(--line)}
@@ -2409,13 +2485,29 @@ nav.nav-eng .v3-util,nav.nav-enger .nav-cta{display:none}
 .nov-themen>li>strong{color:var(--heading);font-weight:600}
 .nov-themen .pgr-tasks{margin:.3rem 0 0}
 
-/* Kalender: Stueck, Zelebrant und Ort in einer Zeile, mit | getrennt (bricht nur um, wenn der Platz fehlt) */
+/* Kalender: Stueck, Zelebrant, Ort und Hinweis je in einer eigenen Zeile */
 .cal-sub{display:block}
-.cal-sub-l{display:inline}
-.cal-sub-l+.cal-sub-l::before{content:"|";margin:0 .45em;color:var(--gold-l)}
+.cal-sub-l{display:block}
 
 /* Kalender: Zeile mit den Abkuerzungen ganz unten */
 .cal-legend{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.92rem;color:var(--text-mid)}
 
 /* Handy-Menue: erster Eintrag eines Titels fuehrt oben auf seine Titelseite */
 .mob-sub.mob-home{font-weight:600}
+
+/* ---------- Seite nicht gefunden (404.html) ---------- */
+.nf-en{margin-top:.6rem;font-size:1rem}
+.nf-en a{color:inherit;text-decoration:underline;text-decoration-color:var(--nav-accent);text-underline-offset:.2em}
+.nf-en a:hover{color:var(--nav-accent)}
+.nf-actions{margin-top:2rem}
+.nf-h{margin-bottom:1.4rem;font-family:var(--serif);font-size:clamp(1.5rem,3vw,2rem);font-weight:500;color:var(--heading)}
+.nf-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2.4rem;list-style:none}
+.nf-links a{display:flex;flex-direction:column;gap:.3rem;height:100%;padding:1.15rem 0 1.3rem;border-top:1px solid var(--line);color:var(--text-mid);text-decoration:none;transition:border-color .2s}
+.nf-links strong{font-family:var(--serif);font-size:1.25rem;font-weight:500;color:var(--heading);transition:color .2s}
+.nf-links strong::after{content:' \2192';color:var(--gold)}
+.nf-links span{font-size:.98rem;line-height:1.5}
+.nf-links a:hover{border-top-color:var(--gold)}
+.nf-links a:hover strong{color:var(--gold)}
+.nf-links a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+@media (max-width:900px){.nf-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.nf-links{grid-template-columns:1fr}}

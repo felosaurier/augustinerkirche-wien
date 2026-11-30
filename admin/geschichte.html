@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"/>
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="referrer" content="same-origin"/>
+<meta name="theme-color" content="#10192e"/>
+<link rel="icon" href="../favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png"/>
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"/>
+<title>Geschichte — Verwaltung Augustinerkirche Wien</title>
+<link rel="stylesheet" href="../css/style.css"/>
+<link rel="stylesheet" href="../css/admin.css"/>
+<script src="../js/gemeinsam/hochaemter-data.js"></script>
+<script src="../js/admin/admin.js"></script>
+<script src="../js/admin/admin-geschichte.js" defer></script>
+</head>
+<body class="adm">
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<header class="adm-top" id="adm-top"></header>
+
+<div class="adm-head">
+  <div class="adm-head-in">
+    <div>
+      <div class="ph-tag">Verwaltung</div>
+      <h1 class="ph-title">Geschichte</h1>
+      <p class="ph-sub">Die Zeittafel „St. Augustin im Spiegel der Geschichte“ auf der Seite Augustinerkirche → Geschichtliches. Sie erscheint in allen Sprachen; die Übersetzungen stehen im Wörterbuch.</p>
+    </div>
+  </div>
+</div>
+
+<main class="adm-main" id="main">
+  <div data-adm-folder></div>
+  <section class="adm-panel" aria-labelledby="gs-h">
+    <h2 class="visually-hidden" id="gs-h">Zeittafel</h2>
+    <form id="gs-form" novalidate autocomplete="off">
+      <fieldset class="adm-fs">
+        <legend>Zeittafel</legend>
+        <p class="adm-hint gs-hint">Je Zeile eine Jahreszahl und ein Satz. Reihenfolge mit den Pfeilen. Neue oder geänderte Sätze bitte danach im <a href="woerterbuch.html">Wörterbuch</a> übersetzen, sonst erscheinen sie in den anderen Sprachen auf Deutsch.</p>
+        <div id="gs-list"></div>
+      </fieldset>
+      <div class="adm-inline-foot">
+        <span class="adm-muted" id="gs-state"></span>
+        <button type="submit" class="btn btn-dark" id="gs-save" data-icon="check">Speichern</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+</body>
+</html>

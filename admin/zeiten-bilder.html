@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"/>
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="referrer" content="same-origin"/>
+<meta name="theme-color" content="#10192e"/>
+<link rel="icon" href="../favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png"/>
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"/>
+<title>Gottesdienstzeiten: Pläne und Aushänge — Verwaltung Augustinerkirche Wien</title>
+<link rel="stylesheet" href="../css/style.css"/>
+<link rel="stylesheet" href="../css/admin.css"/>
+<script src="../js/gemeinsam/hochaemter-data.js"></script>
+<script src="../js/admin/admin.js"></script>
+<script src="../js/admin/admin-zeiten-bilder.js" defer></script>
+</head>
+<body class="adm">
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<header class="adm-top" id="adm-top"></header>
+
+<div class="adm-head">
+  <div class="adm-head-in">
+    <div>
+      <div class="ph-tag">Verwaltung</div>
+      <h1 class="ph-title">Gottesdienstzeiten <em>Pläne &amp; Aushänge</em></h1>
+      <p class="ph-sub">Bilder unter den <a href="gottesdienste.html">Gottesdienstzeiten</a> auf der Seite <a href="../pages/augustinerkirche.html#p-zeiten" target="_blank" rel="noopener">Augustinerkirche → Gottesdienstzeiten</a>, z.&nbsp;B. die zwei Seiten „Heilige Messen im Innenstadtdekanat“. Sie stehen untereinander, ein Klick vergrößert sie.</p>
+    </div>
+  </div>
+</div>
+
+<main class="adm-main" id="main">
+  <div data-adm-folder></div>
+
+  <section class="adm-panel" aria-labelledby="zb-h">
+    <h2 class="adm-panel-title" id="zb-h">Überschrift</h2>
+    <div class="adm-grid">
+      <div class="adm-field full">
+        <label class="adm-label" for="zb-titel">Überschrift über den Bildern <span class="adm-opt">leer = ohne Überschrift</span></label>
+        <input class="adm-input" type="text" id="zb-titel" maxlength="120" placeholder="z. B. Heilige Messen im Innenstadtdekanat"/>
+      </div>
+      <div class="adm-field full">
+        <label class="adm-label" for="zb-text">Kurzer Text <span class="adm-opt">optional, steht unter der Überschrift</span></label>
+        <input class="adm-input" type="text" id="zb-text" maxlength="300" placeholder="z. B. Gültig von 7. September 2026 bis 2. Juli 2027"/>
+      </div>
+    </div>
+  </section>
+
+  <section class="adm-panel" aria-labelledby="zb-bilder-h">
+    <h2 class="adm-panel-title" id="zb-bilder-h">Bilder</h2>
+    <p class="adm-panel-sub">Die Reihenfolge ändern Sie mit den Pfeilen: oben steht auch auf der Website oben. Für ein PDF speichern Sie jede Seite als Bild (JPG oder PNG) und laden die Bilder hier hoch.</p>
+    <div id="zb-list"><p class="adm-muted">Wird geladen …</p></div>
+    <label class="adm-drop" id="zb-drop">
+      <span data-icon="image"></span>
+      <span class="adm-drop-main">Bilder hierher ziehen oder <u>auswählen</u></span>
+      <span class="adm-hint">WebP, JPG oder PNG, auch mehrere auf einmal; wird auf höchstens 2600 Pixel verkleinert.</span>
+      <input type="file" id="zb-file" accept="image/*" multiple/>
+    </label>
+    <p class="adm-muted" id="zb-state" role="status"></p>
+  </section>
+</main>
+
+</body>
+</html>

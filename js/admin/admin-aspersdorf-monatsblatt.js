@@ -4,9 +4,10 @@
    je Gottesdienst die Angaben (Intention, LK, KH, Ministranten, L1, L2, Ev, fette Zeile,
    eigene Angabe rechts) und je Woche das Ewige Licht ergaenzen, daneben die Vorschau;
    Drucken bzw. PDF und Word (js/admin/aspersdorf-monatsblatt.js).
-   Termine kommen aus data/aspersdorf-gottesdienste.json (gepflegt unter Gottesdienste &
-   Termine); hier werden nur "details" und "licht" in dieselbe Datei geschrieben, alles
-   andere bleibt, wie es beim Speichern in der Datei steht.
+   Termine wie im Wochenkalender: data/aspersdorf-gottesdienste.json zusammen mit
+   data/aspersdorf-termine.json und data/aspersdorf-wochenkalender.json (nur gelesen);
+   hier werden nur "details" und "licht" in data/aspersdorf-gottesdienste.json geschrieben,
+   alles andere bleibt, wie es beim Speichern in der Datei steht.
    Benoetigt js/gemeinsam/hochaemter-data.js, js/gemeinsam/kalender-daten.js,
    js/gemeinsam/aspersdorf-daten.js und js/admin/admin.js.
    ============================================================ */
@@ -24,6 +25,11 @@
     { tag: 'sa', zeit: '18:00', name: 'Vorabendmesse', hinweis: 'in der Regel 1. und 3. Samstag im Monat, anstelle der Sonntagsmesse' }
   ];
   let daten = {};
+  /* Termine und Wochenkalender: daraus (nicht aus den Gottesdienstzeiten allein) entsteht das Blatt */
+  const TERMINE = 'data/aspersdorf-termine.json';
+  const WOCHE = 'data/aspersdorf-wochenkalender.json';
+  let eigene = null;
+  let wk = null;
   let ready = false;
   let snap = '';
   const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
@@ -33,12 +39,15 @@
   let details = {};
   let licht = {};
   let heiligen = null;
-  const FELDER = [['fuer', 'Intention (für …)', 'z. B. + Ehemann Josef Dötzl', true], ['lk', 'LK (Lektor/en)', 'z. B. Strobach, Weber S.'],
+  let orig = '';
+  let origDetails = {};   /* Stand beim Laden: gespeichert werden nur die Aenderungen von hier, nicht die Angaben, die inzwischen im Wochenkalender stehen */
+  let origLicht = {};
+  const FELDER = [['fuer', 'Intention (für …)', 'z. B. + Vorname Nachname', true], ['zelebrant', 'Zelebrant', 'z. B. Pfarrvikar'], ['ort', 'Ort', 'z. B. Pfarrheim'], ['hinweis', 'Hinweis (nur Website, nicht auf dem Blatt)', 'z. B. mit Adventkranz-Segnung', true], ['musik', 'Musik', 'z. B. Chor oder Orgel', true], ['lk', 'LK (Lektor/en)', 'z. B. Nachname, Nachname V.'],
     ['l1', 'L1 (1. Lesung)', 'z. B. Weish 6,12-16'], ['kh', 'KH (Kommunionhelfer/in)', ''], ['l2', 'L2 (2. Lesung)', ''],
     ['mini', 'Ministrant/inn/en', 'z. B. I + II'], ['ev', 'Ev (Evangelium)', 'z. B. Mt 25,1-13'],
     ['zusatz', 'Fette Zeile darunter', 'z. B. Gräber-Gang & Gräber-Segnung', true],
     ['rechts', 'Rechts statt Kirchenjahr/Heiligem', 'z. B. Hl. Martin | Bischof von Tours (| = neue Zeile, - = nichts)', true]];
-  const formData = () => ({ regelmaessig: daten.regelmaessig || [], termine: daten.termine || [], details, licht });
+  const formData = () => ({ regelmaessig: daten.regelmaessig || [], termine: daten.termine || [], details, licht, ...(eigene ? { eigene } : {}), ...(wk ? { wk } : {}) });
   const monatGewaehlt = () => $('ag-mb-monat').value.split('-').map(Number);
   function monatsblatt() {
     const MB = window.Monatsblatt;
@@ -57,7 +66,7 @@
     const bis = AD.isoOf(new Date(jahr, monat, 0));
     const its = AD.items(formData(), von, bis).filter((it) => !it.cancelled);
     if (!its.length) {
-      host.innerHTML = '<p class="adm-muted">In diesem Monat gibt es noch keine Termine. Oben regelmäßige Gottesdienste oder besondere Termine eintragen.</p>';
+      host.innerHTML = '<p class="adm-muted">In diesem Monat gibt es noch keine Termine. Bitte im <a href="aspersdorf-wochenkalender.html">Wochenkalender</a> eintragen.</p>';
       return;
     }
     const wochen = [];
@@ -176,8 +185,14 @@
       /* Datei gibt es noch nicht: die Gottesdienste, wie sie auf der Website stehen (wie unter Gottesdienste & Termine) */
       daten = { regelmaessig: VORGABE, termine: [] };
     }
+    /* fehlen sie, steht auf dem Blatt eben nur der Rest */
+    const optional = async (path) => { try { return await A.readJSON(path); } catch { return null; } };
+    [eigene, wk] = await Promise.all([optional(TERMINE), optional(WOCHE)]);
     details = daten.details && typeof daten.details === 'object' ? { ...daten.details } : {};
     licht = daten.licht && typeof daten.licht === 'object' ? { ...daten.licht } : {};
+    orig = JSON.stringify([details, licht]);
+    origDetails = JSON.parse(JSON.stringify(details));
+    origLicht = JSON.parse(JSON.stringify(licht));
     snap = state();
     ready = true;
     showState();
@@ -197,10 +212,25 @@
         jetzt = (await A.readJSON(PATH)) || {};
       } catch { /* gibt es noch nicht */ }
       const next = Object.keys(jetzt).length ? { ...jetzt } : { regelmaessig: VORGABE, termine: [] };
+      const mixed = (now, was, mine) => {
+        const out = { ...(now || {}) };
+        for (const k of new Set([...Object.keys(mine), ...Object.keys(was)])) {
+          if (JSON.stringify(mine[k]) === JSON.stringify(was[k])) continue;
+          if (mine[k] === undefined) delete out[k];
+          else out[k] = mine[k];
+        }
+        return out;
+      };
+      const dMix = mixed(jetzt.details, origDetails, details);
+      const lMix = mixed(jetzt.licht, origLicht, licht);
       delete next.details;
       delete next.licht;
-      if (Object.keys(details).length) next.details = details;
-      if (Object.keys(licht).length) next.licht = licht;
+      if (Object.keys(dMix).length) next.details = dMix;
+      if (Object.keys(lMix).length) next.licht = lMix;
+      details = dMix;
+      licht = lMix;
+      origDetails = JSON.parse(JSON.stringify(details));
+      origLicht = JSON.parse(JSON.stringify(licht));
       const direct = await A.saveFile(PATH, JSON.stringify(next, null, 2) + '\n');
       daten = next;
       snap = state();

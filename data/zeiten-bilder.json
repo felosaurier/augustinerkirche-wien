@@ -1,0 +1,18 @@
+{
+  "titel": "Heilige Messen im Innenstadtdekanat",
+  "text": "Gültig von 7. September 2026 bis 2. Juli 2027",
+  "bilder": [
+    {
+      "bild": "assets/img/zeiten/heilige-messen-chronologisch.webp",
+      "breite": 1130,
+      "hoehe": 1600,
+      "alt": "Heilige Messen in den Kirchen des Wiener Innenstadtdekanats in chronologischer Reihenfolge: links Sonn- und Feiertag, rechts Wochentag"
+    },
+    {
+      "bild": "assets/img/zeiten/heilige-messen-nach-pfarren.webp",
+      "breite": 1130,
+      "hoehe": 1600,
+      "alt": "Heilige Messen in den Kirchen des Wiener Innenstadtdekanats nach Pfarre und Kirche, mit Sonn- und Feiertag, Wochentag sowie Beichte und Aussprache"
+    }
+  ]
+}
