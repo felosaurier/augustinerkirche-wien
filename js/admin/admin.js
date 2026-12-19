@@ -2248,7 +2248,7 @@
         ['aspersdorf-termine.html', 'Termine', 'Aspersdorf Termine Veranstaltungen Feste Ausflug Andacht Kalender Wiederholung entfällt']
       ]],
       [null, 'Monatsblatt', 'calendarWeek', '', [
-        ['aspersdorf-monatsblatt.html', 'Monatsblatt erstellen', 'Aspersdorf Monatsblatt Gottesdienstordnung Intention Lektoren LK KH Kommunionhelfer Ministranten Lesungen Ewiges Licht Drucken PDF Word'],
+        ['aspersdorf-monatsblatt.html', 'Monatsblatt erstellen', 'Aspersdorf Monatsblatt Gottesdienstordnung Intention Lektoren LK KH Kommunionhelfer Ministranten Lesungen Osternacht Epistel Ewiges Licht Zeitraum Vormonat Nachmonat Drucken PDF Word'],
         ['aspersdorf-wochen.html', 'Monatsblätter (PDF)', 'Aspersdorf Woche Gottesdienste Kalender PDF Pfarrblatt hochladen']
       ]],
       [null, 'Pfarrer & Gremien', 'users', '', [

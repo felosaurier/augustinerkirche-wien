@@ -3,11 +3,11 @@
    Feste Gottesdienstzeiten der Pfarre Aspersdorf pflegen (admin/aspersdorf-gottesdienste.html),
    im selben Aufbau wie die Gottesdienstzeiten der Augustinerkirche: Liste "Jede Woche",
    Bearbeiten im Fenster. Quelle ist data/aspersdorf-gottesdienste.json:
-     {regelmaessig: [{tag, zeit, name, hinweis, rhythmus?, pause?}], termine: [...], details, licht}
+     {regelmaessig: [{tag, zeit, name, hinweis, rhythmus?, pause?}], termine: [...], details, licht, zeitraum}
    Je Gottesdienst: Wochentag, Uhrzeit und wann er stattfindet (jede Woche, 1./3. im Monat, Sommerpause). Ausfaelle und besondere Termine stehen nicht hier, sondern im
    Wochenkalender (admin/aspersdorf-wochenkalender.html) und unter Termine (aspersdorf-termine.html).
    Alte Eintraege mit rhythmus/pause (z. B. "1. im Monat") bleiben beim Bearbeiten erhalten.
-   termine, details (Monatsblatt) und licht bleiben beim Speichern unveraendert.
+   termine, details, licht und zeitraum (Monatsblatt) bleiben beim Speichern unveraendert.
    Fehlt die Datei, gilt die Tabelle aus pages/aspersdorf.html (VORGABE).
    Benoetigt hochaemter-data.js, aspersdorf-daten.js und admin.js.
    ============================================================ */

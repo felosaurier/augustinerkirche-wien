@@ -1588,6 +1588,10 @@ label.fb-swatch:focus-within{outline:2px solid var(--blue);outline-offset:2px}
 .ag-mb-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-bottom:1rem}
 .ag-mb-bar .adm-label{margin:0}
 .ag-mb-bar .adm-input{width:auto;min-width:12rem}
+.ag-mb-zeit{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem}
+.ag-mb-bar .ag-mb-zeit .adm-input{min-width:0;width:10.5rem}
+.ag-mb-zeit-info{margin:-.4rem 0 1rem;font-weight:600;color:var(--text-mid)}
+.ag-mb-zeit-info.is-err{color:var(--err)}
 .ag-mb-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.2rem;align-items:start}
 .ag-mb-grid .mb-stage{position:sticky;top:1rem;max-height:calc(100vh - 2rem)}
 /* Vorschau neben den Eingaben verkleinert, damit beide Platz haben (gedruckt wird in voller Groesse) */
@@ -1605,6 +1609,12 @@ label.fb-swatch:focus-within{outline:2px solid var(--blue);outline-offset:2px}
 .ag-mb-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem .8rem;padding:.2rem 0 .8rem}
 .ag-mb-fields label{display:flex;flex-direction:column;gap:.15rem;font-size:.8rem;font-weight:600;color:var(--text-mid)}
 .ag-mb-fields label.full{grid-column:1/-1}
+/* Weitere Lesungen L3 bis L8 (Monatsblatt und Wochenkalender), eingeklappt */
+.ag-les-mehr{grid-column:1/-1;padding:.3rem .7rem;border:1px dashed var(--line)}
+.ag-les-mehr>summary{cursor:pointer;padding:.15rem 0;font-size:.85rem;font-weight:600;color:var(--text-mid)}
+.ag-les-mehr[open]>summary{margin-bottom:.4rem}
+.ag-les-mehr>.ag-mb-fields{padding-bottom:.4rem}
+.ag-les-mehr>.adm-grid{padding-bottom:.4rem}
 .ag-mb-fields .adm-input{min-height:2.1rem;padding-block:.2rem;font-size:.92rem}
 @media(max-width:600px){.ag-mb-fields{grid-template-columns:minmax(0,1fr)}}
 .ag-more{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin:-.1rem 0 .5rem}

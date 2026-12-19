@@ -31,7 +31,7 @@
     <div>
       <div class="ph-tag">Verwaltung</div>
       <h1 class="ph-title">Monatsblatt <em>Aspersdorf</em></h1>
-      <p class="ph-sub">Das Blatt „Gottesdienste &amp; Termine der Pfarre St. Georg“ für einen Monat, wie bisher in Word, aber von selbst aus dem <a href="aspersdorf-wochenkalender.html">Wochenkalender</a> (ohne ausgefallene Termine und ohne Hinweise). Hier nur noch ergänzen: je Gottesdienst Intention, Lektoren, Kommunionhelfer, Ministranten und Lesungen, je Woche, wer das Ewige Licht spendet. Kirchenjahr und Tagesheilige stehen von selbst rechts.</p>
+      <p class="ph-sub">Das Blatt „Gottesdienste &amp; Termine der Pfarre St. Georg“ für einen Monat, wie bisher in Word, aber von selbst aus dem <a href="aspersdorf-wochenkalender.html">Wochenkalender</a> (ohne ausgefallene Termine und ohne Hinweise). Hier nur noch ergänzen: je Gottesdienst Intention, Lektoren, Kommunionhelfer, Ministranten und Lesungen (bis zu acht und das Evangelium, z. B. in der Osternacht), je Woche, wer das Ewige Licht spendet. Kirchenjahr und Tagesheilige stehen von selbst rechts.</p>
     </div>
   </div>
 </div>
@@ -42,10 +42,18 @@
     <div class="ag-mb-bar">
       <label class="adm-label" for="ag-mb-monat">Monat</label>
       <select class="adm-input" id="ag-mb-monat"></select>
+      <span class="ag-mb-zeit" role="group" aria-label="Zeitraum des Blatts">
+        <label class="adm-label" for="ag-mb-von">vom</label>
+        <input class="adm-input" type="date" id="ag-mb-von" aria-describedby="ag-mb-zeit-info"/>
+        <label class="adm-label" for="ag-mb-bis">bis</label>
+        <input class="adm-input" type="date" id="ag-mb-bis" aria-describedby="ag-mb-zeit-info"/>
+        <button type="button" class="btn btn-quiet" id="ag-mb-ganz" hidden>Ganzer Monat</button>
+      </span>
       <button type="button" class="btn btn-dark" id="ag-mb-druck" data-icon="download">Drucken oder als PDF speichern</button>
       <button type="button" class="btn btn-outline" id="ag-mb-word" data-icon="download">Word herunterladen</button>
     </div>
-    <p class="adm-hint mb-schritte">So geht’s: 1. Monat wählen · 2. links bei jedem Gottesdienst „Angaben ergänzen“ aufklappen und ausfüllen · 3. Speichern · 4. als PDF speichern (Papier A5) und unter <a href="aspersdorf-wochen.html">Monatsblätter</a> hochladen, oder Word herunterladen und dort weiterbearbeiten. Fehlt ein Termin oder fällt eine Messe aus, das im <a href="aspersdorf-wochenkalender.html">Wochenkalender</a> eintragen.</p>
+    <p class="adm-hint ag-mb-zeit-info" id="ag-mb-zeit-info" aria-live="polite" hidden></p>
+    <p class="adm-hint mb-schritte">So geht’s: 1. Monat wählen (bei „vom … bis …“ lassen sich Tage vom Vor- oder Nachmonat dazunehmen, z. B. bis zum ersten Sonntag des nächsten Monats; das Blatt merkt sich das) · 2. links bei jedem Gottesdienst „Angaben ergänzen“ aufklappen und ausfüllen · 3. Speichern · 4. als PDF speichern (Papier A5) und unter <a href="aspersdorf-wochen.html">Monatsblätter</a> hochladen, oder Word herunterladen und dort weiterbearbeiten. Fehlt ein Termin oder fällt eine Messe aus, das im <a href="aspersdorf-wochenkalender.html">Wochenkalender</a> eintragen.</p>
     <div class="ag-mb-grid">
       <div class="ag-mb-edit" id="ag-mb-edit" aria-label="Angaben fürs Monatsblatt"><p class="adm-muted">Wird geladen …</p></div>
       <div class="mb-stage" id="ag-mb-stage"></div>

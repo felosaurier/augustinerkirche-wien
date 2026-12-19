@@ -9,10 +9,12 @@
                ('1,3' = 1. und 3.); 'L' = der letzte im Monat; 'aus' = nicht automatisch im Kalender
                (steht nur in der Liste; einzelne Tage als besondere Termine eintragen)
    - pause: Monate ohne diesen Gottesdienst, z. B. [7, 8] fuer Juli und August
-   - details: {"JJJJ-MM-TT HH:MM Bezeichnung": {fuer, lk, kh, mini, l1, l2, ev, zusatz, rechts}}: Angaben
-     eines Termins fuers Monatsblatt (Intention, Lektoren, Kommunionhelfer, Ministranten, Lesungen,
-     fette Zeile darunter, eigene Bezeichnung rechts statt Kirchenjahr/Heiliger)
+   - details: {"JJJJ-MM-TT HH:MM Bezeichnung": {fuer, lk, kh, mini, l1, l2, l3 … l8, ev, zusatz, rechts}}:
+     Angaben eines Termins fuers Monatsblatt (Intention, Lektoren, Kommunionhelfer, Ministranten,
+     Lesungen, l3 bis l8 z. B. in der Osternacht, fette Zeile darunter, eigene Bezeichnung rechts
+     statt Kirchenjahr/Heiliger)
    - licht: {"JJJJ-MM-TT" (Sonntag der Woche): "Frau …"}: wer das Ewige Licht der Woche spendet
+   - zeitraum: {"JJJJ-MM": {von, bis}}: Monatsblatt, das frueher beginnt oder laenger geht als der Monat
    - art: '' = besonderer Termin; 'entfaellt' = ein regelmaessiger Gottesdienst faellt aus (bleibt
      durchgestrichen stehen, der Hinweis ist der Grund). Mit Uhrzeit: der Gottesdienst um diese Zeit;
      ohne Uhrzeit: der mit derselben Bezeichnung, sonst alle dieses Tages.

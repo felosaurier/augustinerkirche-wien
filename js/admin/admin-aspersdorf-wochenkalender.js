@@ -24,7 +24,8 @@
   const PATH = 'data/aspersdorf-wochenkalender.json';
   const TERMINE = 'data/aspersdorf-termine.json';
   const GD = 'data/aspersdorf-gottesdienste.json';   /* hier stehen auch die Angaben (details) des Monatsblatts */
-  const DETAILS = ['zelebrant', 'ort', 'hinweis', 'fuer', 'musik', 'lk', 'kh', 'mini', 'l1', 'l2', 'ev', 'zusatz', 'rechts'];
+  const MEHR = ['l3', 'l4', 'l5', 'l6', 'l7', 'l8'];   /* weitere Lesungen (z. B. Osternacht), eingeklappt */
+  const DETAILS = ['zelebrant', 'ort', 'hinweis', 'fuer', 'musik', 'lk', 'kh', 'mini', 'l1', 'l2', ...MEHR, 'ev', 'zusatz', 'rechts'];
   const BASE = '../';
 
   let tage = [];          /* data/aspersdorf-wochenkalender.json */
@@ -220,6 +221,7 @@
       const el = document.getElementById(k === 'fuer' ? 'te-fuer' : `te-${k}`);
       if (el) el.value = dt[k] || '';
     }
+    $('te-les-mehr').open = MEHR.some((k) => dt[k]);
     $('te-off').checked = !!(it && it.cancelled);
     $('te-dlg-tag').textContent = it ? 'Termin bearbeiten' : 'Neuer Termin';
     $('te-dlg-title').textContent = A.fmtDate(d);

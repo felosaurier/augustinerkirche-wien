@@ -5,8 +5,12 @@
    Kontakt und Logo des Pfarrverbands; je Woche (Samstag bis Freitag) "Das Ewige Licht für
    diese Woche …" mit Kerze; je Tag Wochentag, Datum, Uhrzeit, Bezeichnung (Vorabendmesse mit
    "(VA)"), rechts das Kirchenjahr bzw. der Heilige des Tages; darunter Intention ("für …"),
-   LK, KH, Ministranten und die Lesungen L1, L2, Ev und eine fette Zusatzzeile. Am 1. Advent
-   das Band "Beginn des Kirchenjahres". Ausgefallene Gottesdienste und Hinweise stehen nicht auf dem Blatt.
+   LK, KH, Ministranten und die Lesungen L1, L2 (weitere bis L8, z. B. in der Osternacht), Ev und
+   eine fette Zusatzzeile. Am 1. Advent das Band "Beginn des Kirchenjahres". Ausgefallene
+   Gottesdienste und Hinweise stehen nicht auf dem Blatt.
+   Zeitraum: sonst der ganze Monat; data.zeitraum {"JJJJ-MM": {von, bis}} laesst das Blatt frueher
+   beginnen oder laenger gehen (Tage vom Vor- und Nachmonat, hoechstens einen Monat davor bzw. danach).
+   - Monatsblatt.zeitraum(data, jahr, monat): {von, bis, ganz} des Blatts; .grenzen(jahr, monat): erlaubt
    - Monatsblatt.html(data, jahr, monat, heiligen): das Blatt als HTML (Vorschau in der
      Verwaltung; Drucken bzw. "Als PDF speichern" druckt nur das Blatt, css/monatsblatt.css)
    - Monatsblatt.toWord(data, jahr, monat, heiligen): dasselbe als Word-Datei (.docx, A5, mit
@@ -30,6 +34,27 @@
   const uhr = (t) => (t ? `${t.replace(/^0/, '')} Uhr` : '');
   /* "Heilige Messe" wie in der Vorlage als "Hl. Messe" */
   const kurz = (s) => clean(s).replace(/^Heilige Messe/i, 'Hl. Messe').replace(/^Vorabendmesse$/i, 'Hl. Messe');
+  /* Lesungen in der Reihenfolge auf dem Blatt: L1 … L8, dann das Evangelium */
+  const LESUNGEN = ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8'];
+
+  /* Zeitraum des Blatts (monat 0-11). Erlaubt: Beginn vom 1. des Vormonats bis zum Monatsletzten,
+     Ende vom 1. des Monats bis zum Letzten des Nachmonats, Beginn nicht nach dem Ende */
+  const schluessel = (jahr, monat) => AD.isoOf(new Date(jahr, monat, 1)).slice(0, 7);
+  function grenzen(jahr, monat) {
+    return {
+      von: AD.isoOf(new Date(jahr, monat, 1)), bis: AD.isoOf(new Date(jahr, monat + 1, 0)),
+      vonMin: AD.isoOf(new Date(jahr, monat - 1, 1)), bisMax: AD.isoOf(new Date(jahr, monat + 2, 0))
+    };
+  }
+  const echtesDatum = (s) => typeof s === 'string' && HD.isoDate(s) === s && AD.isoOf(HD.dateFromIso(s)) === s;
+  function zeitraum(data, jahr, monat) {
+    const g = grenzen(jahr, monat);
+    const z = ((data && data.zeitraum) || {})[schluessel(jahr, monat)] || {};
+    const von = echtesDatum(z.von) && z.von >= g.vonMin && z.von <= g.bis ? z.von : g.von;
+    const bis = echtesDatum(z.bis) && z.bis >= g.von && z.bis <= g.bisMax ? z.bis : g.bis;
+    if (von > bis) return { von: g.von, bis: g.bis, ganz: true };
+    return { von, bis, ganz: von === g.von && bis === g.bis };
+  }
 
   /* Rechts beim ersten Termin des Tages: eigene Angabe ("Hl. Martin | Bischof von Tours", "-" = nichts),
      sonst Kirchenjahr, sonst der erste Heilige (nur an Tagen mit Messe); am Samstagabend der Sonntag */
@@ -49,8 +74,7 @@
   function model(data, jahr, monat, heiligen) {
     data = data || {};
     const details = data.details || {};
-    const von = AD.isoOf(new Date(jahr, monat, 1));
-    const bis = AD.isoOf(new Date(jahr, monat + 1, 0));
+    const { von, bis } = zeitraum(data, jahr, monat);
     const its = AD.items(data, von, bis).filter((it) => !it.cancelled);
     const wochen = [];
     for (const it of its) {
@@ -68,7 +92,7 @@
         wo.band = [`Beginn des Kirchenjahres ${y}/${y + 1}`, ...(KD.lesejahr ? [`Lesejahr ${KD.lesejahr(wo.so)}`] : [])];
       }
       const wer = clean((data.licht || {})[wo.so]);
-      /* Woche, die im Vormonat beginnt: das Ewige Licht steht schon auf dessen Blatt */
+      /* Woche, deren Sonntag vor dem Blatt liegt: das Ewige Licht steht schon auf dem vorigen Blatt */
       wo.licht = wo.so < von ? [] : ['Das Ewige Licht für diese Woche', wer ? `wird gespendet von ${wer}` : 'kann noch übernommen werden'];
       for (const tag of wo.tage) {
         const dt = HD.dateFromIso(tag.iso);
@@ -95,7 +119,7 @@
               clean(d.musik || (it.d && it.d.musik)) ? `♫ ${clean(d.musik || it.d.musik)}` : ''].filter(Boolean).join(' · '),
             fuer: clean(d.fuer) ? `für ${clean(d.fuer).replace(/^für\s+/i, '')}` : '',
             links: [messe || d.lk ? ['LK', clean(d.lk)] : null, d.kh ? ['KH', clean(d.kh)] : null, d.mini ? ['Ministrant/inn/en', clean(d.mini)] : null].filter(Boolean),
-            lesung: [d.l1 ? ['L1', clean(d.l1)] : null, d.l2 ? ['L2', clean(d.l2)] : null, d.ev ? ['Ev', clean(d.ev)] : null].filter(Boolean),
+            lesung: [...LESUNGEN.map((k) => [k.toUpperCase(), clean(d[k])]), ['Ev', clean(d.ev)]].filter(([, v]) => v),
             zusatz: clean(d.zusatz),
             rechtsKlein: ''
           };
@@ -299,5 +323,5 @@
     return new Blob(zip(files), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
   }
 
-  w.Monatsblatt = { model, html, toWord };
+  w.Monatsblatt = { model, html, toWord, zeitraum, grenzen, schluessel, LESUNGEN };
 })(window);
